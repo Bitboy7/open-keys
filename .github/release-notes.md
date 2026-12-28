@@ -1,15 +1,14 @@
-Open Keys 0.2: pianos grabados de instrumentos reales y una forma nueva de practicar.
+Open Keys 0.3: importa los MIDI como quieras y muévete por la canción.
 
 ## Novedades
 
-- **Cuatro pianos** muestreados (cola, vertical, honky-tonk y eléctrico), con foto para elegirlos en Ajustes.
-- **Vista en cascada:** las notas caen sobre su tecla.
-- **Escuchar** la canción antes de tocarla.
-- Las canciones y los MIDI importados se **adaptan al tamaño de tu teclado**.
-- Al importar, las dos manos se asignan solas. Si ya habías importado un MIDI sin mano izquierda, bórralo e impórtalo de nuevo.
-- Ajustes reorganizados, botones de práctica por color y consejos en una tarjeta que se puede ocultar.
-
-Los instaladores pesan bastante más que antes porque incluyen los pianos.
+- **Importar MIDI:** eliges qué pistas y canales entran, y qué mano toca cada uno. El reparto entre manos ya no corta siempre en el Do central. Para aplicarlo a una canción ya importada, bórrala e impórtala de nuevo.
+- **Barra de tiempo:** salta a cualquier punto, también arrastrando la pista o haciendo clic en ella.
+- **Repetir** la canción al escucharla.
+- **Destello estelar** en las teclas al tocarlas.
+- **Canciones:** buscador y filtros por artista, estado y BPM.
+- **Atajos:** Espacio empieza o pausa, Esc detiene.
+- Botones de reproducción solo con icono y mensajes de error más claros.
 
 ## Descargas
 
