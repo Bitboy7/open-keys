@@ -1,4 +1,15 @@
-Primera versión (MVP) de Open Keys: aprende piano con un teclado MIDI o con el teclado del PC.
+Open Keys 0.2: pianos grabados de instrumentos reales y una forma nueva de practicar.
+
+## Novedades
+
+- **Cuatro pianos** muestreados (cola, vertical, honky-tonk y eléctrico), con foto para elegirlos en Ajustes.
+- **Vista en cascada:** las notas caen sobre su tecla.
+- **Escuchar** la canción antes de tocarla.
+- Las canciones y los MIDI importados se **adaptan al tamaño de tu teclado**.
+- Al importar, las dos manos se asignan solas. Si ya habías importado un MIDI sin mano izquierda, bórralo e impórtalo de nuevo.
+- Ajustes reorganizados, botones de práctica por color y consejos en una tarjeta que se puede ocultar.
+
+Los instaladores pesan bastante más que antes porque incluyen los pianos.
 
 ## Descargas
 

@@ -8,14 +8,14 @@ Un principiante adulto conecta un teclado MIDI (referencia: Arturia MiniLab 3) o
 |----|-----------|------------------|
 | RF1 | Entrada MIDI | Detecta el puerto `Minilab3 MIDI` (no MCU/DIN/ALV), reconecta en caliente y lee nota, velocidad y sustain |
 | RF2 | Teclado del PC | La fila Z (octava grave) y la fila Q (aguda) cubren las 25 teclas; ← → cambian de octava |
-| RF3 | Sonido | Piano sintetizado en Rust, metrónomo y volumen |
+| RF3 | Sonido | Cuatro pianos muestreados (SoundFont, motor en Rust), metrónomo y volumen |
 | RF4 | Catálogo | Canciones de dominio público con grado 1 a 5, filtro por grado y mejor puntuación |
 | RF5 | Práctica | Modo **Esperar** (la canción espera la nota correcta) y modo **Tempo** (50 a 100 %) |
 | RF6 | Evaluación | Cada nota queda como acierto, temprana, tarde, fallada o extra; puntuación y estrellas |
 | RF7 | Consejos | Salen del intento: compás, nota, desfase en ms, y un botón para repetir ese tramo en bucle |
 | RF8 | Teoría | Lecciones cortas de pasos tocables: notas, intervalos, escalas, acordes, ritmo |
 | RF9 | Importar MIDI | Carga `.mid`, permite elegir pistas, estima el grado y lo guarda en la biblioteca |
-| RF10 | Rango de teclado | Ajusta por octavas canciones que no caben en 25 teclas y avisa lo que quede fuera |
+| RF10 | Rango de teclado | Adapta las canciones al teclado elegido: transpone por octavas y, lo que aún no cabe, lo pliega a la octava más cercana |
 | RF11 | Progreso | Historial local de intentos y lecciones completadas |
 | RF13 | Descargar piezas | Lista curada de Mutopia Project con licencia visible; quedan disponibles sin conexión |
 | RF14 | Manos | Practicar ambas, solo derecha o solo izquierda; la app toca la otra |
@@ -66,5 +66,5 @@ El reloj de la canción vive en Rust; la interfaz solo dibuja.
 
 ## 9. Riesgos
 - **Latencia con el teclado del PC:** pasa por la interfaz; será algo mayor que con MIDI.
-- **Timbre:** el sintetizador propio evita distribuir un SoundFont, pero suena más simple que un piano muestreado.
+- **Tamaño:** los pianos muestreados suman unos 160 MB instalados.
 - **`.mid` densos:** un arreglo a dos manos puede no ser tocable en 25 teclas.

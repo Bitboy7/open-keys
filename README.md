@@ -40,13 +40,18 @@ Quien empieza a tocar piano en casa suele chocar con tres cosas:
 
 - Canciones ordenadas por grado, del 1 al 5.
 - Modos **Esperar** (la canción espera la nota correcta) y **Tempo**.
+- Pista **horizontal** o en **cascada**, con las notas cayendo sobre el teclado.
+- Botón **Escuchar** para oír la pieza antes de tocarla.
+- Cuatro pianos muestreados: cola, vertical, honky-tonk y eléctrico.
+- Las canciones se adaptan al teclado elegido (25, 37, 49 o 61 teclas), moviendo de octava lo que no cabe.
+- Consejos en una tarjeta flotante que se puede ocultar.
 - Descarga de piezas de [Mutopia Project](https://www.mutopiaproject.org/), con su licencia visible.
-- Importación de tus propios archivos `.mid`.
-- Piano y metrónomo sintetizados, sin archivos de sonido.
+- Importación de tus propios archivos `.mid`, con separación de manos.
+- Metrónomo sintetizado.
 - Español e inglés; notas en Do Re Mi o C D E.
 - Temas Noche y Medianoche.
 
-Practicar funciona sin conexión y sin cuentas; internet solo se usa para descargar piezas.
+Practicar funciona sin conexión y sin cuentas; internet solo se usa para descargar piezas (y, si compilas desde el código, para bajar los pianos la primera vez).
 
 ## Descargar
 
@@ -58,6 +63,7 @@ Requisitos: [Rust](https://rustup.rs/), [Node.js](https://nodejs.org/), [pnpm](h
 
 ```bash
 pnpm install
+pnpm sounds                             # descarga los pianos (~55 MB, una vez)
 pnpm tauri dev                          # desarrollo
 pnpm tauri build --bundles app,dmg      # instalador para macOS
 ```
@@ -67,7 +73,9 @@ Se ha usado en macOS con Apple Silicon. La versión de Windows se compila autom�
 ## Pruebas
 
 ```bash
+pnpm sounds                             # los pianos deben estar antes de compilar
 cargo test                              # núcleo en Rust
+cargo test -p openkeys-core -- --ignored  # sonido de los cuatro pianos
 cargo test -p open-keys -- --ignored    # descargas (usa internet)
 pnpm test                               # interfaz
 ```
@@ -79,6 +87,7 @@ pnpm test                               # interfaz
 | `crates/core` | Práctica, evaluación, lectura de MIDI y sintetizador |
 | `src-tauri` | Puertos MIDI, audio, archivos y descargas |
 | `src` | Interfaz en Svelte |
+| `scripts` | Descarga de los pianos |
 | `docs` | Requisitos y plan |
 
 ## Cómo participar
@@ -95,5 +104,9 @@ Las ideas y los reportes de errores son bienvenidos en los [issues](https://gith
 Las piezas descargables provienen de Mutopia Project y conservan la licencia de cada una (dominio público o CC BY-SA). La experiencia de práctica se inspira en [Melodics](https://melodics.com/).
 
 ## Licencia
+
+Las muestras de piano son de [FreePats](https://freepats.zenvoid.org/): piano de cola YDP, de Zenph Studios ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)); vertical, honky-tonk y eléctrico, CC0.
+
+Los créditos de las fotos de los pianos están en [src/assets/pianos](src/assets/pianos/CREDITOS.md).
 
 El código de Open Keys se distribuye bajo la [licencia MIT](LICENSE). Las piezas descargadas desde Mutopia Project mantienen su propia licencia.

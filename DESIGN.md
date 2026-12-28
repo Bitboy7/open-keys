@@ -140,11 +140,14 @@ Dos niveles. **Mesh:** fondo fijo, sin animación. **Cristal:** `blur(24px) satu
 Botones en píldora (999px), 12px en campos, 16px en paneles, 20px en el menú, 8px en notas, grados y teclas. Borde discontinuo solo para lo fallado o para soltar archivos.
 
 ## Components
-- **Botones:** píldoras con relleno blanco al 10 % (19 % al señalar). Principal y activo en acento sólido con texto oscuro. Deshabilitado al 45 %. Foco: contorno de 3px en tinta.
-- **Selector segmentado:** pista en píldora; opción activa en tinta con texto oscuro.
+- **Botones:** píldoras con relleno blanco al 10 % (19 % al señalar), también en menú y selectores. El principal añade borde de acento; solo lo activo va en acento sólido con texto oscuro. Deshabilitado al 45 %. Foco: contorno de 3px en tinta.
+- **Transporte:** Empezar en verde, Pausa en azul y Detener en rojo, siempre con icono y texto.
+- **Consejos:** tarjeta flotante sobre la pista, con la altura de su texto; se puede ocultar y se recuerda.
+- **Selector segmentado:** píldoras separadas; la opción activa en acento.
 - **Tarjeta/panel:** cristal, 16px de radio, 18px de relleno.
-- **Navegación:** menú flotante de cristal cobalto, opciones sin caja; la activa es una píldora en acento. En práctica se oculta con un botón y se recuerda la preferencia.
+- **Navegación:** menú flotante de cristal cobalto, opciones en píldora; la activa en acento. En práctica se oculta con un botón y se recuerda la preferencia.
 - **Pista (firma):** canvas horizontal, línea de ejecución blanca a 150px, 96px por pulso, anillo blanco en la nota actual.
+- **Cascada:** la misma pista en vertical; cada columna coincide con su tecla y la línea de ejecución toca el teclado.
 - **Teclado (firma):** teclas etiquetadas con banda de color; pulsada se rellena de su color.
 
 ## Do's and Don'ts
