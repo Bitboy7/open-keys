@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { isBlack, keyBox, noteColor, noteName, pcLabel } from "./notes";
   import { settings } from "./settings.svelte";
+  import Sparks from "./Sparks.svelte";
 
   let { pressed, targets = [], showPc, onnote }: {
     pressed: Set<number>;
@@ -9,10 +11,26 @@
     onnote: (pitch: number, on: boolean) => void;
   } = $props();
 
+  let sparks: Sparks;
+  let before = new Set<number>();
+
+  export function burst(pitch: number) {
+    const box = keyBox(pitch, settings.low, settings.keys);
+    if (box) sparks.burst(box.left, box.width, noteColor(pitch));
+  }
+
+  // Cada tecla recién pulsada (MIDI, PC o ratón) suelta su destello.
+  $effect(() => {
+    const now = pressed;
+    untrack(() => now.forEach((p) => { if (!before.has(p)) burst(p); }));
+    before = now;
+  });
+
   const pitches = $derived(Array.from({ length: settings.keys }, (_, i) => settings.low + i));
 </script>
 
 <div class="kb">
+  <Sparks bind:this={sparks} />
   {#each pitches as p (p)}
     <button
       class={{ black: isBlack(p), down: pressed.has(p), target: targets.includes(p) }}

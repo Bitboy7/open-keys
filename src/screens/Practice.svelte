@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from "svelte";
-  import { ArrowLeft, Headphones, Lightbulb, X, PanelLeftClose, PanelLeftOpen, Pause, Play, Square, Star } from "@lucide/svelte";
+  import { ArrowLeft, Headphones, Lightbulb, X, PanelLeftClose, PanelLeftOpen, Pause, Play, Repeat, Square, Star } from "@lucide/svelte";
   import type { Backend } from "../lib/backend";
   import Keyboard from "../lib/Keyboard.svelte";
   import Lane from "../lib/Lane.svelte";
@@ -27,6 +27,16 @@
   let listening = $state(false);
   /** Teclas que está tocando la app al escuchar. */
   let sounding = $state.raw<number[]>([]);
+  let repeat = $state(false);
+  /** Posición para la barra de tiempo, en ms de la vista. */
+  let now = $state(0);
+  /** Mientras se arrastra, la pista muestra este punto sin mover todavía la canción. */
+  let scrub: number | null = null;
+  /** Punto elegido, en pulsos para que aguante cambios de velocidad. */
+  let cursor: number | null = null;
+  let keyboard = $state<ReturnType<typeof Keyboard>>();
+  /** Hasta dónde ya se lanzaron los destellos al escuchar. */
+  let heard = 0;
   let error = $state("");
   let bar = $state(1);
   let frame = { pos: 0, at: 0, waiting: false };
@@ -41,6 +51,7 @@
 
   /** Posición suavizada entre los avisos del reloj de Rust. */
   function position() {
+    if (scrub !== null) return scrub;
     if (!playing || paused || frame.waiting) return frame.pos;
     return frame.pos + Math.min(50, performance.now() - frame.at);
   }
@@ -53,11 +64,47 @@
     frame = { pos: Math.max(view.start_ms, (bar - 1) * song.beats * view.beat_ms), at: 0, waiting: false };
   }
 
+  const clock = (ms: number) => {
+    const s = Math.max(0, Math.round(ms / 1000));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  };
+
+  /** Dibuja la pista en `ms` y actualiza barra y compás. */
+  function show(ms: number) {
+    now = ms;
+    bar = Math.max(1, Math.min(totalBars, Math.floor(ms / ((view?.beat_ms ?? 1) * song.beats)) + 1));
+  }
+
+  function preview(ms: number) {
+    if (!view) return;
+    scrub = Math.max(view.start_ms, Math.min(view.end_ms, ms));
+    show(scrub);
+  }
+
+  async function seek(ms: number) {
+    if (!view) return;
+    preview(ms);
+    const at = scrub!;
+    cursor = at / view.beat_ms;
+    if (playing) {
+      const v = await backend.seek(at);
+      if (v) {
+        view = v;
+        notes = v.notes;
+        sounding = [];
+        frame = { pos: v.pos_ms, at: performance.now(), waiting: false };
+        heard = v.pos_ms - 1;
+      }
+    } else frame.pos = at;
+    scrub = null;
+  }
+
   function load(v: SessionView) {
     view = v;
     notes = v.notes;
     frame = { pos: v.pos_ms, at: performance.now(), waiting: false };
-    bar = 1;
+    heard = v.pos_ms - 1;
+    show(v.start_ms);
   }
 
   async function prepare(run: boolean, listen = false) {
@@ -69,17 +116,20 @@
     try {
       load(await backend.start(song.id, { listen, mode: listen ? "tempo" : mode, speed, low: settings.low, high: settings.low + settings.keys - 1, bars: bars && [...bars], hands }, !listen && settings.metronome));
       playing = run;
-      // Antes de empezar, la primera nota espera en la línea, sin cuenta atrás.
+      const from = cursor === null ? view!.start_ms : Math.max(view!.start_ms, Math.min(view!.end_ms, cursor * view!.beat_ms));
       if (!run) {
+        // Antes de empezar, la nota del punto elegido espera en la línea, sin cuenta atrás.
         await backend.stop();
-        frame.pos = view!.start_ms;
-      }
+        frame.pos = from;
+        show(from);
+      } else if (from > view!.start_ms) await seek(from);
     } catch (e) {
       error = t(String(e));
     }
   }
 
   async function stop() {
+    cursor = null;
     await backend.stop();
     playing = false;
     await prepare(false);
@@ -93,6 +143,7 @@
 
   function apply(a: Advice["apply"]) {
     if ("library" in a) return onback();
+    cursor = null;
     if ("bar" in a) bars = [a.bar, a.bar];
     if ("speed" in a) speed = a.speed;
     if ("mode" in a) mode = a.mode;
@@ -109,19 +160,33 @@
     persist();
   }
 
+  /** Espacio: empezar o pausar. Esc: detener. Sobre un control, la tecla es del control. */
+  function shortcut(e: KeyboardEvent) {
+    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.code === "Escape" && playing) return void stop();
+    if (e.code !== "Space" || (e.target as HTMLElement).closest("button, input, select")) return;
+    e.preventDefault();
+    void (playing ? togglePause() : prepare(true));
+  }
+
   const offs: (() => void)[] = [];
   onMount(() => {
     offs.push(backend.on("frame", (f) => {
       if (!playing) return;
       frame = { pos: f.pos_ms, at: performance.now(), waiting: f.waiting };
       if (f.notes) notes = f.notes;
-      if (listening) sounding = notes.filter((n) => f.pos_ms >= n.start_ms && f.pos_ms < n.start_ms + n.dur_ms).map((n) => n.pitch);
-      bar = Math.max(1, Math.min(totalBars, Math.floor(f.pos_ms / ((view?.beat_ms ?? 1) * song.beats)) + 1));
+      if (listening) {
+        sounding = notes.filter((n) => f.pos_ms >= n.start_ms && f.pos_ms < n.start_ms + n.dur_ms).map((n) => n.pitch);
+        notes.forEach((n) => { if (n.start_ms > heard && n.start_ms <= f.pos_ms) keyboard?.burst(n.pitch); });
+        heard = f.pos_ms;
+      }
+      if (scrub === null) show(f.pos_ms);
     }));
     offs.push(backend.on("done", (d) => {
+      cursor = null;
       if (listening) {
         playing = false;
-        return void prepare(false);
+        return void prepare(repeat, repeat);
       }
       report = d.report;
       if (d.again) load(d.again);
@@ -142,6 +207,8 @@
     void backend.stop();
   });
 </script>
+
+<svelte:window onkeydown={shortcut} />
 
 <div class="page">
   <header class="row">
@@ -181,22 +248,32 @@
     {#if bars}
       <button onclick={() => { bars = null; void stop(); }}>{t("loop")} {bars[0]} · {t("endLoop")}</button>
     {/if}
-    <span style="margin-left:auto" class="row">
-      {#if playing}
-        <button class="pause" onclick={togglePause}>{#if paused}<Play size={18} />{t("resume")}{:else}<Pause size={18} />{t("pause")}{/if}</button>
-        <button class="stop" onclick={stop}><Square size={18} />{t("stop")}</button>
-      {:else}
-        <button onclick={() => prepare(true, true)}><Headphones size={18} />{t("listen")}</button>
-        <button class="go" onclick={() => prepare(true)}><Play size={18} />{report ? t("again") : t("start")}</button>
-      {/if}
-    </span>
+  </div>
+
+  <div class="transport">
+    {#if playing}
+      <button class="icon pause" onclick={togglePause} aria-label={t(paused ? "resume" : "pause")} title="{t(paused ? "resume" : "pause")} · {t("space")}">
+        {#if paused}<Play size={20} />{:else}<Pause size={20} />{/if}
+      </button>
+      <button class="icon stop" onclick={stop} aria-label={t("stop")} title="{t("stop")} · Esc"><Square size={20} /></button>
+    {:else}
+      <button class="icon go" onclick={() => prepare(true)} aria-label={t(report ? "again" : "start")} title="{t(report ? "again" : "start")} · {t("space")}"><Play size={20} /></button>
+      <button class="icon" onclick={() => prepare(true, true)} aria-label={t("listen")} title={t("listen")}><Headphones size={20} /></button>
+    {/if}
+    <button class="icon" aria-pressed={repeat} onclick={() => (repeat = !repeat)} aria-label={t("repeat")} title={t("repeat")}><Repeat size={20} /></button>
+    {#if view}
+      <span class="time">{clock(now - view.start_ms)}</span>
+      <input type="range" aria-label={t("timeline")} aria-valuetext="{t('bar')} {bar}" min={view.start_ms} max={view.end_ms} step="10" value={now}
+        oninput={(e) => preview(+e.currentTarget.value)} onchange={(e) => seek(+e.currentTarget.value)} />
+      <span class="time">{clock(view.end_ms - view.start_ms)}</span>
+    {/if}
   </div>
 
   {#if error}<p class="error" role="alert">{error}</p>{/if}
 
   <div class={["stage", { falling: settings.vertical }]}>
     <section class="card lane" aria-label={song.title[settings.lang]}>
-      {#if view && notes.length}<Lane {view} {notes} {position} vertical={settings.vertical} />{/if}
+      {#if view && notes.length}<Lane {view} {notes} {position} vertical={settings.vertical} onscrub={preview} onseek={seek} />{/if}
     </section>
     {#if settings.hideTips}
       <button class="show-tips" onclick={() => showTips(true)}><Lightbulb size={16} />{t("tips")}{#if report} · {report.score} %{/if}</button>
@@ -222,8 +299,8 @@
         {/each}
       {:else}
         <h2>{t("tips")}</h2>
-        <p class="muted">{listening ? t("listening") : playing ? t("playing") : t("tipsIdle")}</p>
-        {#if !listening}<p>{mode === "wait" ? t("waitHelp") : t("tempoHelp")}</p>{/if}
+        <p>{listening ? t("listening") : mode === "wait" ? t("waitHelp") : t("tempoHelp")}</p>
+        {#if !listening}<p class="muted">{playing ? t("playing") : t("tipsIdle")}</p>{/if}
         {#if view?.shift}<p class="muted">{t("shifted", { n: Math.abs(view.shift) / 12, dir: t(view.shift > 0 ? "up" : "down") })}</p>{/if}
         {#if view?.folded}<p class="muted">{t("folded", { n: view.folded })}</p>{/if}
         {#if autoCount && !listening}<p class="muted">{t("autoNotes", { n: autoCount })}</p>{/if}
@@ -231,7 +308,7 @@
     </aside>
   </div>
 
-  <Keyboard {pressed} targets={listening ? sounding : targets} {showPc} {onnote} />
+  <Keyboard bind:this={keyboard} {pressed} targets={listening ? sounding : targets} {showPc} {onnote} />
 </div>
 
 <style>
@@ -253,5 +330,9 @@
   dl { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin: 0 0 16px; font-variant-numeric: tabular-nums; }
   dd { margin: 0; text-align: right; font-weight: 700; }
   .tip { border-top: 1px solid var(--line); padding: 12px 0; }
+  .transport { display: flex; gap: 8px; align-items: center; }
+  .transport input { flex: 1; min-width: 0; }
+  .icon { padding: 11px; flex: none; }
+  .time { font-variant-numeric: tabular-nums; min-width: 4ch; text-align: center; }
   output { min-width: 4ch; font-variant-numeric: tabular-nums; }
 </style>

@@ -2,7 +2,7 @@
 node_modules/
 dist/
 target/
-
+.agents
 # Pianos muestreados (scripts/fetch-pianos.mjs)
 src-tauri/sounds/
 

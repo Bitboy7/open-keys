@@ -34,7 +34,9 @@ export interface Report {
 export interface Entry { id: string; title: Text; composer: string; grade: number; license: string; url: string; page: string }
 export type Hands = "both" | "right" | "left";
 export interface AppState { catalog: Entry[]; songs: Song[]; lessons: string[]; ports: string[]; port: string | null; audio_error: string | null }
-export interface TrackInfo { index: number; name: string; notes: number; low: number; high: number }
+export type Assign = "right" | "left" | "split";
+export interface Choice { index: number; hand: Assign }
+export interface TrackInfo { index: number; name: string; channel: number; program: number | null; notes: number; low: number; high: number; suggested: Assign }
 export interface Events {
   frame: { pos_ms: number; waiting: boolean; notes: PlayNote[] | null };
   done: { report: Report; again: SessionView | null };

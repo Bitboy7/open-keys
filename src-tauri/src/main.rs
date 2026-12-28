@@ -67,6 +67,11 @@ fn practice_stop(p: State<Shared>) {
 }
 
 #[tauri::command]
+fn practice_seek(p: State<Shared>, ms: f64) -> Option<SessionView> {
+    p.lock().unwrap().seek(ms)
+}
+
+#[tauri::command]
 fn practice_pause(p: State<Shared>, paused: bool) {
     p.lock().unwrap().pause(paused);
 }
@@ -131,12 +136,12 @@ fn inspect_midi(bytes: Vec<u8>) -> Result<Vec<midi_file::TrackInfo>, String> {
 }
 
 #[tauri::command]
-fn import_midi(p: State<Shared>, bytes: Vec<u8>, right: usize, left: Option<usize>, title: String) -> Result<String, String> {
+fn import_midi(p: State<Shared>, bytes: Vec<u8>, parts: Vec<midi_file::Choice>, title: String) -> Result<String, String> {
     let now = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis());
     let title = title.trim();
     let title = if title.is_empty() { "MIDI" } else { title };
     let id = format!("midi-{now}");
-    let song = midi_file::import(&bytes, right, left, &id, &title.chars().take(80).collect::<String>())?;
+    let song = midi_file::import(&bytes, &parts, &id, &title.chars().take(80).collect::<String>())?;
     let mut p = p.lock().unwrap();
     p.imported.push(song);
     store::save(&p.dir.join("library.json"), &p.imported).map_err(|_| "save_failed")?;
@@ -214,7 +219,7 @@ fn main() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            app_state, practice_start, practice_stop, practice_pause, note, preview, set_volume, set_piano, select_port,
+            app_state, practice_start, practice_stop, practice_pause, practice_seek, note, preview, set_volume, set_piano, select_port,
             inspect_midi, import_midi, download_song, delete_song, complete_lesson
         ])
         .run(tauri::generate_context!())

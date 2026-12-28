@@ -38,7 +38,7 @@ Quien empieza a tocar piano en casa suele chocar con tres cosas:
 
 ## Funciones
 
-- Canciones ordenadas por grado, del 1 al 5.
+- Canciones con grado del 1 al 5, con búsqueda y filtros por artista, estado y BPM.
 - Modos **Esperar** (la canción espera la nota correcta) y **Tempo**.
 - Pista **horizontal** o en **cascada**, con las notas cayendo sobre el teclado.
 - Botón **Escuchar** para oír la pieza antes de tocarla.
@@ -46,7 +46,8 @@ Quien empieza a tocar piano en casa suele chocar con tres cosas:
 - Las canciones se adaptan al teclado elegido (25, 37, 49 o 61 teclas), moviendo de octava lo que no cabe.
 - Consejos en una tarjeta flotante que se puede ocultar.
 - Descarga de piezas de [Mutopia Project](https://www.mutopiaproject.org/), con su licencia visible.
-- Importación de tus propios archivos `.mid`, con separación de manos.
+- Importación de tus propios archivos `.mid`: eliges las pistas y qué mano toca cada una.
+- Barra de tiempo para saltar a cualquier punto (o arrastrando la pista) y repetición al escuchar.
 - Metrónomo sintetizado.
 - Español e inglés; notas en Do Re Mi o C D E.
 - Temas Noche y Medianoche.
