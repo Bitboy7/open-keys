@@ -69,10 +69,11 @@ export function preview(): Backend {
       const beat = 60000 / (song.bpm * o.speed);
       wait = o.mode === "wait";
       const notes: PlayNote[] = song.notes
-        .map((n) => ({ pitch: n.pitch, start_ms: n.start * beat, dur_ms: n.dur * beat, hand: n.hand, bar: Math.floor(n.start / song.beats) + 1, state: (o.hands === "both" || o.hands === n.hand ? "pending" : "auto") as PlayNote["state"], offset_ms: 0, wrong: 0 }))
+        .map((n) => ({ pitch: n.pitch, start_ms: n.start * beat, dur_ms: n.dur * beat, hand: n.hand, bar: Math.floor(n.start / song.beats) + 1, state: (!o.listen && (o.hands === "both" || o.hands === n.hand) ? "pending" : "auto") as PlayNote["state"], offset_ms: 0, wrong: 0 }))
         .filter((n) => !o.bars || (n.bar >= o.bars[0] && n.bar <= o.bars[1]));
       const start = o.bars ? (o.bars[0] - 1) * song.beats * beat : 0;
-      session = { notes, pos_ms: start - song.beats * beat, start_ms: start, end_ms: Math.max(...notes.map((n) => n.start_ms + n.dur_ms)), beat_ms: beat, beats: song.beats, shift: 0 };
+      const lead = o.listen ? 300 : song.beats * beat;
+      session = { notes, pos_ms: start - lead, start_ms: start, end_ms: Math.max(...notes.map((n) => n.start_ms + n.dur_ms)), beat_ms: beat, beats: song.beats, shift: 0, folded: 0 };
       run();
       return { ...session };
     },
@@ -81,6 +82,7 @@ export function preview(): Backend {
     note: async (pitch, on) => press(pitch, on),
     preview: async () => {},
     volume: async () => {},
+    piano: async () => {},
     selectPort: async () => {},
     inspect: async () => { throw "invalid"; },
     importMidi: async () => { throw "invalid"; },

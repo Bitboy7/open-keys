@@ -14,7 +14,6 @@
   --edge: rgb(255 255 255 / 0.13);
   --fill: rgb(255 255 255 / 0.1);
   --fill-hover: rgb(255 255 255 / 0.19);
-  --track: rgb(5 8 24 / 0.45);
   --lane: rgb(12 15 34 / 0.78);
   --rail-glass: rgb(36 56 184 / 0.42);
   --base: #141833;
@@ -57,22 +56,35 @@ body {
 h1 { font-size: 2rem; line-height: 1.1; margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
 h2 { font-size: 1.15rem; margin: 0 0 8px; }
 p { margin: 0 0 10px; max-width: 68ch; }
-/* Píldoras planas; el relleno sólido queda para la acción principal y lo activo. Las teclas van aparte. */
+/* Todos los botones son píldoras translúcidas; el relleno sólido queda para lo activo. Las teclas van aparte. */
 button:where(:not(.kb *)), select, input[type="text"] {
   background: var(--fill);
   border: 1px solid transparent;
   border-radius: 999px;
-  padding: 9px 18px;
+  padding: 10px 20px;
 }
 select, input[type="text"] { border-color: var(--edge); border-radius: var(--r); padding-inline: 14px; }
-button { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; transition: background-color 0.15s, color 0.15s; }
+/* Sin el aspecto nativo, WebKit respeta el relleno; la flecha se dibuja aparte. */
+select {
+  appearance: none;
+  padding-right: 36px;
+  background: var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23c4c9ea' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center;
+}
+select option { background: var(--panel); }
+button { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; transition: background-color 0.15s, color 0.15s; }
 button:where(:not(.kb *)):hover:not(:disabled) { background: var(--fill-hover); }
 button:where(:not(.kb *))[aria-pressed="true"], button:where(:not(.kb *))[aria-current="true"] { background: var(--accent); color: var(--on-accent); }
 button:disabled { opacity: 0.45; cursor: default; }
-button.primary:where(:not(.kb *)) { background: var(--accent); color: var(--on-accent); font-weight: 700; }
-button.primary:where(:not(.kb *)):hover:not(:disabled) { background: #b3c0ff; }
-/* En los menús las opciones no llevan caja hasta que se señalan o están activas. */
-nav button:where(:not([aria-current="true"])) { background: transparent; }
+/* La acción principal comparte la forma y se distingue por el borde de acento. */
+button.primary:where(:not(.kb *)) { border-color: var(--accent); }
+/* Transporte de la práctica: empezar, pausar y detener se reconocen por color, además de icono y texto. */
+button.go:where(:not(.kb *)), button.pause:where(:not(.kb *)), button.stop:where(:not(.kb *)) { color: var(--on-accent); }
+button.go:where(:not(.kb *)) { background: #4ade80; }
+button.pause:where(:not(.kb *)) { background: #60a5fa; }
+button.stop:where(:not(.kb *)) { background: var(--bad); }
+button.go:where(:not(.kb *)):hover:not(:disabled) { background: #6ee7a0; }
+button.pause:where(:not(.kb *)):hover:not(:disabled) { background: #85bbff; }
+button.stop:where(:not(.kb *)):hover:not(:disabled) { background: #ffa3a5; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .muted { color: var(--muted); }
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
@@ -86,9 +98,7 @@ nav button:where(:not([aria-current="true"])) { background: transparent; }
   box-shadow: 0 12px 32px rgb(5 7 22 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.08);
 }
 .card { border-radius: 16px; padding: 18px; }
-.seg { display: inline-flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--track); border: 1px solid var(--edge); }
-.seg button:where(:not(.kb *)) { padding: 6px 14px; background: transparent; }
-.seg button:where(:not(.kb *))[aria-pressed="true"] { background: var(--ink); color: var(--on-accent); }
+.seg { display: inline-flex; gap: 6px; }
 .error { color: var(--bad); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 @media (prefers-reduced-transparency: reduce) {

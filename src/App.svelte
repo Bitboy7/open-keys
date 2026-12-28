@@ -79,6 +79,7 @@
         offs.push(backend.on("key", light));
         await refresh();
         await backend.volume(settings.volume);
+        await backend.piano(settings.piano);
       } catch (e) {
         failure = String(e);
       }

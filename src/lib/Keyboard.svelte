@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { isBlack, noteColor, noteName, pcLabel } from "./notes";
+  import { isBlack, keyBox, noteColor, noteName, pcLabel } from "./notes";
   import { settings } from "./settings.svelte";
 
   let { pressed, targets = [], showPc, onnote }: {
@@ -10,17 +10,14 @@
   } = $props();
 
   const pitches = $derived(Array.from({ length: settings.keys }, (_, i) => settings.low + i));
-  const whites = $derived(pitches.filter((p) => !isBlack(p)));
-  const width = $derived(100 / whites.length);
-  const left = (p: number) => whites.filter((w) => w < p).length * width;
 </script>
 
 <div class="kb">
   {#each pitches as p (p)}
     <button
       class={{ black: isBlack(p), down: pressed.has(p), target: targets.includes(p) }}
-      style:left="{isBlack(p) ? left(p) - width * 0.3 : left(p)}%"
-      style:width="{isBlack(p) ? width * 0.6 : width}%"
+      style:left="{keyBox(p, settings.low, settings.keys)!.left}%"
+      style:width="{keyBox(p, settings.low, settings.keys)!.width}%"
       style:--c={noteColor(p)}
       tabindex="-1"
       aria-label={noteName(p, settings.naming)}

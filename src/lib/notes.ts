@@ -35,3 +35,17 @@ export function follow(low: number, keys: number, pitch: number): number {
   while (pitch > next + keys - 1) next += 12;
   return Math.max(0, next);
 }
+
+/** Posición y ancho (en %) de una tecla en el teclado dibujado; la pista en cascada usa la misma. */
+export function keyBox(pitch: number, low: number, keys: number): { left: number; width: number } | null {
+  if (pitch < low || pitch >= low + keys) return null;
+  let before = 0;
+  let whites = 0;
+  for (let p = low; p < low + keys; p++) {
+    if (isBlack(p)) continue;
+    whites++;
+    if (p < pitch) before++;
+  }
+  const width = 100 / whites;
+  return isBlack(pitch) ? { left: (before - 0.3) * width, width: width * 0.6 } : { left: before * width, width };
+}

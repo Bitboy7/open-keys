@@ -1,6 +1,6 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import type { AppState, Events, Options, SessionView, TrackInfo } from "./types";
+import type { AppState, Events, Options, PianoKind, SessionView, TrackInfo } from "./types";
 
 export interface Backend {
   native: boolean;
@@ -11,6 +11,7 @@ export interface Backend {
   note(pitch: number, on: boolean): Promise<void>;
   preview(pitch: number, on: boolean): Promise<void>;
   volume(volume: number): Promise<void>;
+  piano(kind: PianoKind): Promise<void>;
   selectPort(name: string): Promise<void>;
   inspect(bytes: number[]): Promise<TrackInfo[]>;
   importMidi(bytes: number[], right: number, left: number | null, title: string): Promise<string>;
@@ -29,6 +30,7 @@ const native: Backend = {
   note: (pitch, on) => invoke("note", { pitch, vel: on ? 96 : 0, on }),
   preview: (pitch, on) => invoke("preview", { pitch, on }),
   volume: (volume) => invoke("set_volume", { volume }),
+  piano: (name) => invoke("set_piano", { name }),
   selectPort: (name) => invoke("select_port", { name }),
   inspect: (bytes) => invoke("inspect_midi", { bytes }),
   importMidi: (bytes, right, left, title) => invoke("import_midi", { bytes, right, left, title }),

@@ -1,6 +1,7 @@
 export type Lang = "es" | "en";
 export type Naming = "solfege" | "letters";
 export type Hand = "right" | "left";
+export type PianoKind = "grand" | "upright" | "saloon" | "electric";
 export type Mode = "wait" | "tempo";
 export type NoteState = "pending" | "hit" | "early" | "late" | "missed" | "auto";
 export type Text = Record<Lang, string>;
@@ -16,9 +17,9 @@ export interface PlayNote {
 }
 export interface SessionView {
   notes: PlayNote[]; pos_ms: number; start_ms: number; end_ms: number;
-  beat_ms: number; beats: number; shift: number;
+  beat_ms: number; beats: number; shift: number; folded: number;
 }
-export interface Options { mode: Mode; speed: number; low: number; high: number; bars: [number, number] | null; hands: Hands }
+export interface Options { mode: Mode; speed: number; low: number; high: number; bars: [number, number] | null; hands: Hands; listen?: boolean }
 export type Tip =
   | { kind: "bar"; bar: number; errors: number }
   | { kind: "timing"; offset_ms: number; bar: number }

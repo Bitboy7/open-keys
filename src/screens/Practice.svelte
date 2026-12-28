@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from "svelte";
-  import { ArrowLeft, PanelLeftClose, PanelLeftOpen, Pause, Play, Square, Star } from "@lucide/svelte";
+  import { ArrowLeft, Headphones, Lightbulb, X, PanelLeftClose, PanelLeftOpen, Pause, Play, Square, Star } from "@lucide/svelte";
   import type { Backend } from "../lib/backend";
   import Keyboard from "../lib/Keyboard.svelte";
   import Lane from "../lib/Lane.svelte";
@@ -24,6 +24,9 @@
   let report = $state.raw<Report | null>(null);
   let playing = $state(false);
   let paused = $state(false);
+  let listening = $state(false);
+  /** Teclas que está tocando la app al escuchar. */
+  let sounding = $state.raw<number[]>([]);
   let error = $state("");
   let bar = $state(1);
   let frame = { pos: 0, at: 0, waiting: false };
@@ -57,12 +60,14 @@
     bar = 1;
   }
 
-  async function prepare(run: boolean) {
+  async function prepare(run: boolean, listen = false) {
+    listening = listen;
+    sounding = [];
     report = null;
     error = "";
     paused = false;
     try {
-      load(await backend.start(song.id, { mode, speed, low: settings.low, high: settings.low + settings.keys - 1, bars: bars && [...bars], hands }, settings.metronome));
+      load(await backend.start(song.id, { listen, mode: listen ? "tempo" : mode, speed, low: settings.low, high: settings.low + settings.keys - 1, bars: bars && [...bars], hands }, !listen && settings.metronome));
       playing = run;
       // Antes de empezar, la primera nota espera en la línea, sin cuenta atrás.
       if (!run) {
@@ -99,15 +104,25 @@
     void prepare(false);
   }
 
+  function showTips(show: boolean) {
+    settings.hideTips = !show;
+    persist();
+  }
+
   const offs: (() => void)[] = [];
   onMount(() => {
     offs.push(backend.on("frame", (f) => {
       if (!playing) return;
       frame = { pos: f.pos_ms, at: performance.now(), waiting: f.waiting };
       if (f.notes) notes = f.notes;
+      if (listening) sounding = notes.filter((n) => f.pos_ms >= n.start_ms && f.pos_ms < n.start_ms + n.dur_ms).map((n) => n.pitch);
       bar = Math.max(1, Math.min(totalBars, Math.floor(f.pos_ms / ((view?.beat_ms ?? 1) * song.beats)) + 1));
     }));
     offs.push(backend.on("done", (d) => {
+      if (listening) {
+        playing = false;
+        return void prepare(false);
+      }
       report = d.report;
       if (d.again) load(d.again);
       else {
@@ -146,6 +161,11 @@
       <button aria-pressed={mode === "wait"} disabled={playing} onclick={() => change(() => (mode = "wait"))}>{t("wait")}</button>
       <button aria-pressed={mode === "tempo"} disabled={playing} onclick={() => change(() => (mode = "tempo"))}>{t("tempoMode")}</button>
     </div>
+    <div class="seg" role="group" aria-label={t("viewLabel")}>
+      {#each [[false, "horizontal"], [true, "falling"]] as const as [value, label]}
+        <button aria-pressed={settings.vertical === value} onclick={() => { settings.vertical = value; persist(); }}>{t(label)}</button>
+      {/each}
+    </div>
     {#if twoHands}
       <div class="seg" role="group" aria-label={t("handsLabel")}>
         {#each [["both", "bothHands"], ["right", "rightOnly"], ["left", "leftOnly"]] as const as [id, label]}
@@ -163,21 +183,26 @@
     {/if}
     <span style="margin-left:auto" class="row">
       {#if playing}
-        <button onclick={togglePause}>{#if paused}<Play size={18} />{t("resume")}{:else}<Pause size={18} />{t("pause")}{/if}</button>
-        <button onclick={stop}><Square size={18} />{t("stop")}</button>
+        <button class="pause" onclick={togglePause}>{#if paused}<Play size={18} />{t("resume")}{:else}<Pause size={18} />{t("pause")}{/if}</button>
+        <button class="stop" onclick={stop}><Square size={18} />{t("stop")}</button>
       {:else}
-        <button class="primary" onclick={() => prepare(true)}><Play size={18} />{report ? t("again") : t("start")}</button>
+        <button onclick={() => prepare(true, true)}><Headphones size={18} />{t("listen")}</button>
+        <button class="go" onclick={() => prepare(true)}><Play size={18} />{report ? t("again") : t("start")}</button>
       {/if}
     </span>
   </div>
 
   {#if error}<p class="error" role="alert">{error}</p>{/if}
 
-  <div class="stage">
+  <div class={["stage", { falling: settings.vertical }]}>
     <section class="card lane" aria-label={song.title[settings.lang]}>
-      {#if view && notes.length}<Lane {view} {notes} {position} />{/if}
+      {#if view && notes.length}<Lane {view} {notes} {position} vertical={settings.vertical} />{/if}
     </section>
-    <aside class="card" aria-live="polite">
+    {#if settings.hideTips}
+      <button class="show-tips" onclick={() => showTips(true)}><Lightbulb size={16} />{t("tips")}{#if report} · {report.score} %{/if}</button>
+    {/if}
+    <aside class="card" aria-live="polite" hidden={settings.hideTips}>
+      <button class="close" aria-label={t("hideTips")} title={t("hideTips")} onclick={() => showTips(false)}><X size={16} /></button>
       {#if report}
         <div class="score"><strong>{report.score} %</strong>
           <span aria-label="{report.stars}/3">{#each [1, 2, 3] as i}<Star size={24} fill={i <= report.stars ? "currentColor" : "none"} />{/each}</span>
@@ -197,23 +222,32 @@
         {/each}
       {:else}
         <h2>{t("tips")}</h2>
-        <p class="muted">{playing ? t("playing") : t("tipsIdle")}</p>
-        <p>{mode === "wait" ? t("waitHelp") : t("tempoHelp")}</p>
+        <p class="muted">{listening ? t("listening") : playing ? t("playing") : t("tipsIdle")}</p>
+        {#if !listening}<p>{mode === "wait" ? t("waitHelp") : t("tempoHelp")}</p>{/if}
         {#if view?.shift}<p class="muted">{t("shifted", { n: Math.abs(view.shift) / 12, dir: t(view.shift > 0 ? "up" : "down") })}</p>{/if}
-        {#if autoCount}<p class="muted">{t("autoNotes", { n: autoCount })}</p>{/if}
+        {#if view?.folded}<p class="muted">{t("folded", { n: view.folded })}</p>{/if}
+        {#if autoCount && !listening}<p class="muted">{t("autoNotes", { n: autoCount })}</p>{/if}
       {/if}
     </aside>
   </div>
 
-  <Keyboard {pressed} {targets} {showPc} {onnote} />
+  <Keyboard {pressed} targets={listening ? sounding : targets} {showPc} {onnote} />
 </div>
 
 <style>
   .page { gap: 14px; overflow: hidden; }
   h1 { font-size: 1.6rem; }
-  .stage { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 14px; }
+  .stage { flex: 1; min-height: 0; position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  /* En cascada la línea queda pegada al teclado. */
+  .stage.falling { margin-bottom: -12px; }
+  .falling .lane { border-radius: 16px 16px 0 0; border-bottom: 0; }
   .lane { padding: 0; overflow: hidden; min-height: 0; background: var(--lane); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  aside { overflow: auto; }
+  /* Flota sobre la pista y mide lo que su texto; solo se desplaza si no cabe. */
+  aside { position: absolute; top: 10px; right: 10px; width: min(280px, calc(100% - 20px)); max-height: calc(100% - 20px); overflow: auto; padding: 14px 16px; background: var(--panel); }
+  aside :global(p:last-child) { margin-bottom: 0; }
+  aside h2, .score { padding-right: 34px; }
+  .close { position: absolute; top: 8px; right: 8px; padding: 6px; }
+  .show-tips { position: absolute; top: 10px; right: 10px; background: var(--panel); }
   .score { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
   .score strong { font-size: 2.2rem; font-variant-numeric: tabular-nums; }
   dl { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin: 0 0 16px; font-variant-numeric: tabular-nums; }

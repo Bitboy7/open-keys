@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { advise, DICT, translate } from "./i18n";
 import { LESSONS, press, startStep, type Step } from "./lessons";
-import { follow, noteName, PC_KEYS, pcPitch } from "./notes";
+import { follow, noteName, PC_KEYS, pcPitch, keyBox } from "./notes";
 import type { Tip } from "./types";
 
 const run = (step: Step, pitches: number[]) => pitches.reduce((s, p) => press(step, s, p, true), startStep());
@@ -80,5 +80,15 @@ describe("lecciones", () => {
   });
   it("cualquier octava cuando se pide", () => {
     expect(run(LESSONS[0].steps[0], [72]).complete).toBe(true);
+  });
+});
+
+describe("keyBox", () => {
+  it("places keys like the drawn keyboard", () => {
+    expect(keyBox(48, 48, 25)).toEqual({ left: 0, width: 100 / 15 });
+    expect(keyBox(49, 48, 25)!.left).toBeCloseTo(0.7 * (100 / 15));
+    expect(keyBox(72, 48, 25)!.left).toBeCloseTo(14 * (100 / 15));
+    expect(keyBox(47, 48, 25)).toBeNull();
+    expect(keyBox(73, 48, 25)).toBeNull();
   });
 });
