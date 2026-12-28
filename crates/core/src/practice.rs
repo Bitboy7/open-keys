@@ -46,6 +46,9 @@ pub struct Options {
     pub bars: Option<(u32, u32)>,
     #[serde(default)]
     pub hands: Hands,
+    /// La app toca toda la pieza para escucharla; no se evalúa.
+    #[serde(default)]
+    pub listen: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -101,6 +104,30 @@ pub struct Session {
     /// (nota esperada más cercana, nota tocada)
     wrong: Vec<(Option<usize>, u8)>,
     pub shift: i32,
+    /// Notas movidas de octava por separado para caber en el teclado.
+    pub folded: u32,
+}
+
+/// Al juntar octavas dos notas pueden caer en la misma tecla: las simultáneas
+/// se funden y la anterior se acorta para soltar la tecla antes de repetirla.
+fn untangle(notes: &mut Vec<PlayNote>) {
+    notes.sort_by(|a, b| a.start_ms.total_cmp(&b.start_ms).then(a.pitch.cmp(&b.pitch)));
+    let mut last = std::collections::HashMap::<(u8, bool), usize>::new();
+    let mut kept: Vec<PlayNote> = Vec::with_capacity(notes.len());
+    for n in notes.drain(..) {
+        let key = (n.pitch, n.state == State::Auto);
+        if let Some(&i) = last.get(&key) {
+            let previous = &mut kept[i];
+            if n.start_ms - previous.start_ms < 1.0 {
+                previous.dur_ms = previous.dur_ms.max(n.dur_ms);
+                continue;
+            }
+            previous.dur_ms = previous.dur_ms.min(n.start_ms - previous.start_ms);
+        }
+        last.insert(key, kept.len());
+        kept.push(n);
+    }
+    *notes = kept;
 }
 
 impl Session {
@@ -112,11 +139,21 @@ impl Session {
             Hands::Right => h == Hand::Right,
             Hands::Left => h == Hand::Left,
         };
-        // La transposición se ajusta a lo que toca el alumno.
+        // La transposición se ajusta a lo que toca el alumno. Si no cabe entera,
+        // cada mano se mueve por su cuenta para conservar su melodía.
         let own: Vec<_> = song.notes.iter().filter(|n| plays(n.hand)).cloned().collect();
-        let shift = best_shift(&own, o.low, o.high);
+        let range = i32::from(o.low)..=i32::from(o.high);
+        let whole = best_shift(&own, o.low, o.high);
+        let fits = own.iter().all(|n| range.contains(&(i32::from(n.pitch) + whole)));
+        let shift_of = |hand: Hand| {
+            let notes: Vec<_> = own.iter().filter(|n| n.hand == hand).cloned().collect();
+            if fits || notes.is_empty() { whole } else { best_shift(&notes, o.low, o.high) }
+        };
+        let (right, left) = (shift_of(Hand::Right), shift_of(Hand::Left));
+        let shift = if o.hands == Hands::Left { left } else { right };
+        let mut folded = 0;
         let bar_beats = f64::from(song.beats.max(1));
-        let notes: Vec<PlayNote> = song
+        let mut notes: Vec<PlayNote> = song
             .notes
             .iter()
             .filter_map(|n| {
@@ -124,34 +161,48 @@ impl Session {
                 if o.bars.is_some_and(|(a, b)| bar < a || bar > b) {
                     return None;
                 }
-                let shifted = n.pitch as i32 + shift;
-                let inside = plays(n.hand) && (o.low as i32..=o.high as i32).contains(&shifted);
+                let mut pitch = i32::from(n.pitch) + if n.hand == Hand::Left { left } else { right };
+                // Lo que aún queda fuera se lleva a la octava más cercana del teclado.
+                if plays(n.hand) && !range.contains(&pitch) {
+                    folded += 1;
+                    while pitch < i32::from(o.low) {
+                        pitch += 12;
+                    }
+                    while pitch > i32::from(o.high) {
+                        pitch -= 12;
+                    }
+                }
                 Some(PlayNote {
-                    pitch: shifted.clamp(0, 127) as u8,
+                    pitch: pitch.clamp(0, 127) as u8,
                     start_ms: n.start * beat_ms,
                     dur_ms: n.dur * beat_ms,
                     hand: n.hand,
                     bar,
-                    state: if inside { State::Pending } else { State::Auto },
+                    state: if plays(n.hand) { State::Pending } else { State::Auto },
                     offset_ms: 0.0,
                     wrong: 0,
                 })
             })
             .collect();
+        untangle(&mut notes);
+        if o.listen {
+            notes.iter_mut().for_each(|n| n.state = State::Auto);
+        }
         let start_ms = o.bars.map_or(0.0, |(a, _)| f64::from(a.saturating_sub(1)) * bar_beats * beat_ms);
         let end_ms = notes.iter().map(|n| n.start_ms + n.dur_ms).fold(start_ms, f64::max);
         Session {
             notes,
             mode: o.mode,
             speed,
-            // Un compás de cuenta atrás.
-            pos_ms: start_ms - bar_beats * beat_ms,
+            // Un compás de cuenta atrás; al escuchar, solo un respiro.
+            pos_ms: start_ms - if o.listen { 300.0 } else { bar_beats * beat_ms },
             end_ms,
             beat_ms,
             beats: song.beats.max(1),
             start_ms,
             wrong: vec![],
             shift,
+            folded,
         }
     }
 
@@ -346,7 +397,7 @@ mod tests {
     }
 
     fn opts(mode: Mode) -> Options {
-        Options { mode, speed: 1.0, low: 48, high: 72, bars: None, hands: Hands::Both }
+        Options { mode, speed: 1.0, low: 48, high: 72, bars: None, hands: Hands::Both, listen: false }
     }
 
     /// Avanza hasta `ms` y toca.
@@ -399,9 +450,37 @@ mod tests {
     }
 
     #[test]
-    fn out_of_range_notes_are_played_by_the_app() {
-        let s = Session::new(&song(&[48, 50, 72, 96]), &opts(Mode::Tempo));
-        assert_eq!(s.notes.iter().filter(|n| n.state == State::Auto).count(), 1);
+    fn every_practised_note_fits_the_selected_keyboard() {
+        let mut piece = song(&[33, 48, 60, 72, 84, 100]);
+        piece.notes[0].hand = Hand::Left;
+        piece.notes[1].hand = Hand::Left;
+        for keys in [25u8, 37, 49, 61] {
+            let mut o = opts(Mode::Tempo);
+            o.high = o.low + keys - 1;
+            let s = Session::new(&piece, &o);
+            assert!(s.notes.iter().all(|n| n.state == State::Pending && (o.low..=o.high).contains(&n.pitch)), "{keys}");
+            // Se conserva el nombre de cada nota.
+            assert_eq!(s.notes.iter().map(|n| n.pitch % 12).collect::<Vec<_>>(), vec![9, 0, 0, 0, 0, 4], "{keys}");
+        }
+    }
+
+    #[test]
+    fn folded_notes_that_share_a_key_are_merged_or_shortened() {
+        let mut piece = song(&[36, 60, 96, 60]);
+        piece.notes[0].hand = Hand::Left;
+        piece.notes[1].start = 0.0;
+        piece.notes[2].start = 1.0;
+        piece.notes[2].dur = 4.0;
+        piece.notes[3].start = 2.0;
+        let mut o = opts(Mode::Tempo);
+        o.low = 60;
+        o.high = 72;
+        let s = Session::new(&piece, &o);
+        assert_eq!(s.notes.iter().map(|n| (n.pitch, n.start_ms, n.dur_ms)).collect::<Vec<_>>(), vec![
+            (60, 0.0, 1000.0),
+            (72, 1000.0, 4000.0),
+            (60, 2000.0, 1000.0),
+        ]);
     }
 
     #[test]
@@ -449,6 +528,17 @@ mod tests {
         let r = s.report();
         assert_eq!((r.score, r.stars), (100, 3));
         assert_eq!(r.tips, vec![Tip::SpeedUp { speed: 60 }]);
+    }
+
+    #[test]
+    fn listening_plays_every_adapted_note_and_ends() {
+        let mut o = opts(Mode::Tempo);
+        o.listen = true;
+        let mut s = Session::new(&song(&[36, 60]), &o);
+        assert!(s.notes.iter().all(|n| n.state == State::Auto && (48..=72).contains(&n.pitch)));
+        assert!(!s.finished());
+        s.advance(10_000.0);
+        assert!(s.finished());
     }
 
     #[test]

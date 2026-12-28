@@ -9,7 +9,7 @@ use openkeys_core::{
     practice::Options,
     song::{self, Song},
     store::{self, Progress},
-    synth::Cmd,
+    synth::{Cmd, Piano, SoundFont},
 };
 use player::{Player, SessionView, Shared};
 use serde::Serialize;
@@ -89,6 +89,35 @@ fn preview(p: State<Shared>, pitch: u8, on: bool) {
 #[tauri::command]
 fn set_volume(p: State<Shared>, volume: f32) {
     p.lock().unwrap().audio.send(Cmd::Volume(volume));
+}
+
+/// Carga las grabaciones fuera de los hilos de audio e interfaz y cambia de piano.
+#[tauri::command]
+async fn set_piano(app: tauri::AppHandle, p: State<'_, Shared>, name: String) -> Result<(), String> {
+    // Lista fija: el nombre nunca se usa como ruta libre. La ganancia iguala volúmenes.
+    let (file, gain) = match name.as_str() {
+        "grand" => ("grand.sf2", 0.85),
+        "upright" => ("upright.sf2", 0.85),
+        "saloon" => ("saloon.sf2", 0.85),
+        "electric" => ("electric.sf2", 0.85),
+        _ => return Err("piano_failed".into()),
+    };
+    let path = app.path().resource_dir().map_err(|_| "piano_failed")?.join("sounds").join(file);
+    let audio = p.lock().unwrap().audio.clone();
+    let rate = audio.rate;
+    let piano = tauri::async_runtime::spawn_blocking(move || {
+        let mut file = std::io::BufReader::new(std::fs::File::open(path).map_err(|e| e.to_string())?);
+        let font = SoundFont::new(&mut file).map_err(|e| e.to_string())?;
+        Piano::new(&Arc::new(font), rate, gain)
+    })
+    .await
+    .map_err(|_| "piano_failed")?
+    .map_err(|e| {
+        eprintln!("piano: {e}");
+        "piano_failed"
+    })?;
+    audio.send(Cmd::Load(piano));
+    Ok(())
 }
 
 #[tauri::command]
@@ -185,7 +214,7 @@ fn main() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            app_state, practice_start, practice_stop, practice_pause, note, preview, set_volume, select_port,
+            app_state, practice_start, practice_stop, practice_pause, note, preview, set_volume, set_piano, select_port,
             inspect_midi, import_midi, download_song, delete_song, complete_lesson
         ])
         .run(tauri::generate_context!())

@@ -32,7 +32,8 @@ jobs:
           cache: pnpm
       - uses: dtolnay/rust-toolchain@stable
       - run: pnpm install --frozen-lockfile
-      - run: cargo test -p openkeys-core
+      - run: pnpm sounds
+      - run: cargo test -p openkeys-core -- --include-ignored
       - run: pnpm test
       - run: pnpm tauri build --bundles ${{ matrix.bundles }}
         env:

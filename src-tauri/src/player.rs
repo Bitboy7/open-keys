@@ -62,6 +62,7 @@ impl Running {
             beat_ms: s.beat_ms,
             beats: s.beats,
             shift: s.shift,
+            folded: s.folded,
         }
     }
 }
@@ -75,6 +76,7 @@ pub struct SessionView {
     beat_ms: f64,
     beats: u8,
     shift: i32,
+    folded: u32,
 }
 
 #[derive(Serialize, Clone)]
@@ -168,7 +170,12 @@ impl Player {
             }
         }
 
-        if r.session.finished() {
+        if r.session.finished() && r.options.listen {
+            // Escuchar no puntúa ni se repite; las notas ya se soltaron y se apagan solas.
+            let report = r.session.report();
+            self.running = None;
+            let _ = app.emit("done", Done { report, again: None });
+        } else if r.session.finished() {
             let report = r.session.report();
             let looping = r.options.bars.is_some();
             // Los fragmentos en bucle no cuentan como mejor marca de la canción.

@@ -3,6 +3,9 @@ node_modules/
 dist/
 target/
 
+# Pianos muestreados (scripts/fetch-pianos.mjs)
+src-tauri/sounds/
+
 # Generado por Tauri
 src-tauri/gen/
 

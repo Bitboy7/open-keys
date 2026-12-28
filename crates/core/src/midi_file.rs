@@ -130,11 +130,18 @@ pub fn import_auto(bytes: &[u8], id: &str, title: &str) -> Result<Song, String> 
     build(&parsed, &right, &left, id, title)
 }
 
-/// `right` y `left` son índices de pista; `left` es opcional.
+/// `right` y `left` son índices de pista; `left` es opcional. Si ambos son la
+/// misma pista, las manos se separan en el Do central.
 pub fn import(bytes: &[u8], right: usize, left: Option<usize>, id: &str, title: &str) -> Result<Song, String> {
     let parsed = parse(bytes)?;
-    let left: Vec<usize> = left.into_iter().collect();
-    build(&parsed, &[right], &left, id, title)
+    let split = left == Some(right);
+    let left: Vec<usize> = left.filter(|_| !split).into_iter().collect();
+    let mut song = build(&parsed, &[right], &left, id, title)?;
+    if split {
+        song.notes.iter_mut().filter(|n| n.pitch < 60).for_each(|n| n.hand = Hand::Left);
+        song.grade = estimate_grade(&song.notes, song.bpm);
+    }
+    Ok(song)
 }
 
 fn build(parsed: &Parsed, right: &[usize], left: &[usize], id: &str, title: &str) -> Result<Song, String> {
@@ -228,6 +235,13 @@ mod tests {
             data.extend(track(&note(p)));
         }
         let song = import_auto(&data, "x", "X").unwrap();
+        assert_eq!(song.notes.iter().map(|n| (n.pitch, n.hand)).collect::<Vec<_>>(), vec![(48, Hand::Left), (72, Hand::Right)]);
+    }
+
+    #[test]
+    fn one_track_can_be_split_into_two_hands() {
+        let data = file(&[0, 0x90, 48, 90, 0, 0x90, 72, 90, 96, 0x80, 48, 0, 0, 0x80, 72, 0, 0, 0xFF, 0x2F, 0]);
+        let song = import(&data, 0, Some(0), "x", "X").unwrap();
         assert_eq!(song.notes.iter().map(|n| (n.pitch, n.hand)).collect::<Vec<_>>(), vec![(48, Hand::Left), (72, Hand::Right)]);
     }
 
