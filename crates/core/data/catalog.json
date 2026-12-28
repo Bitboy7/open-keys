@@ -1,0 +1,242 @@
+[
+ {
+  "id": "mutopia-2146",
+  "title": {
+   "es": "Estudio melódico n.º 1",
+   "en": "Melodic study No. 1"
+  },
+  "composer": "C. Czerny",
+  "grade": 2,
+  "license": "Public Domain",
+  "url": "https://www.mutopiaproject.org/ftp/CzernyC/O840/op840-1/op840-1.mid",
+  "page": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2146"
+ },
+ {
+  "id": "mutopia-2147",
+  "title": {
+   "es": "Estudio melódico n.º 2",
+   "en": "Melodic study No. 2"
+  },
+  "composer": "C. Czerny",
+  "grade": 2,
+  "license": "Public Domain",
+  "url": "https://www.mutopiaproject.org/ftp/CzernyC/O840/op840-2/op840-2.mid",
+  "page": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2147"
+ },
+ {
+  "id": "mutopia-2148",
+  "title": {
+   "es": "Estudio melódico n.º 3",
+   "en": "Melodic study No. 3"
+  },
+  "composer": "C. Czerny",
+  "grade": 2,
+  "license": "Public Domain",
+  "url": "https://www.mutopiaproject.org/ftp/CzernyC/O840/op840-3/op840-3.mid",
+  "page": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2148"
+ },
+ {
+  "id": "mutopia-2149",
+  "title": {
+   "es": "Estudio melódico n.º 4",
+   "en": "Melodic study No. 4"
+  },
+  "composer": "C. Czerny",
+  "grade": 3,
+  "license": "Public Domain",
+  "url": "https://www.mutopiaproject.org/ftp/CzernyC/O840/op840-4/op840-4.mid",
+  "page": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2149"
+ },
+ {
+  "id": "mutopia-2150",
+  "title": {
+   "es": "Estudio melódico n.º 5",
+   "en": "Melodic study No. 5"
+  },
+  "composer": "C. Czerny",
+  "grade": 3,
+  "license": "Public Domain",
+  "url": "https://www.mutopiaproject.org/ftp/CzernyC/O840/op840-5/op840-5.mid",
+  "page": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2150"
+ },
+ {
+  "id": "mutopia-202",
+  "title": {
+   "es": "La candidez",
+   "en": "La Candeur"
+  },
+  "composer": "F. Burgmüller",
+  "grade": 3,
+  "license": "Public Domain",
+  "url": "https://www.mutopiaproject.org/ftp/BurgmullerJFF/O100/25EF-01/25EF-01.mid",
+  "page": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=202"
+ },
+ {
+  "id": "mutopia-1612",
+  "title": {
+   "es": "Minueto en La menor",
+   "en": "Minuet in A minor"
+  },
+  "composer": "J. S. Bach",
+  "grade": 3,
+  "license": "Public Domain",
+  "url": "https://www.mutopiaproject.org/ftp/BachJS/BWVAnh120/BWV-120/BWV-120.mid",
+  "page": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1612"
+ },
+ {
+  "id": "mutopia-1613",
+  "title": {
+   "es": "Minueto en Do menor",
+   "en": "Minuet in C minor"
+  },
+  "composer": "J. S. Bach",
+  "grade": 3,
+  "license": "Public Domain",
+  "url": "https://www.mutopiaproject.org/ftp/BachJS/BWVAnh121/BWV-121/BWV-121.mid",
+  "page": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1613"
+ },
+ {
+  "id": "mutopia-1014",
+  "title": {
+   "es": "Minueto en Si♭ mayor",
+   "en": "Minuet in B♭ major"
+  },
+  "composer": "J. S. Bach",
+  "grade": 3,
+  "license": "Public Domain",
+  "url": "https://www.mutopiaproject.org/ftp/BachJS/BWVAnh118/BWV-118/BWV-118.mid",
+  "page": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1014"
+ },
+ {
+  "id": "mutopia-519",
+  "title": {
+   "es": "El Danubio azul (tema)",
+   "en": "The Blue Danube (main theme)"
+  },
+  "composer": "J. Strauss",
+  "grade": 3,
+  "license": "CC BY-SA 4.0",
+  "url": "https://www.mutopiaproject.org/ftp/StraussJJ/O314/blue_danube/blue_danube.mid",
+  "page": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=519"
+ },
+ {
+  "id": "mutopia-650",
+  "title": {
+   "es": "Marcha militar",
+   "en": "Military march"
+  },
+  "composer": "R. Schumann",
+  "grade": 3,
+  "license": "CC BY-SA 2.5",
+  "url": "https://www.mutopiaproject.org/ftp/SchumannR/O68/schumann-op68-02-marche-militaire/schumann-op68-02-marche-militaire.mid",
+  "page": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=650"
+ },
+ {
+  "id": "mutopia-682",
+  "title": {
+   "es": "Vals de la condesa de Farnham",
+   "en": "The Countess of Farnham's Waltz"
+  },
+  "composer": "Spagnoletti",
+  "grade": 3,
+  "license": "Public Domain",
+  "url": "https://www.mutopiaproject.org/ftp/Spagnoletti/farnham/farnham.mid",
+  "page": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=682"
+ },
+ {
+  "id": "mutopia-203",
+  "title": {
+   "es": "Arabesca",
+   "en": "Arabesque"
+  },
+  "composer": "F. Burgmüller",
+  "grade": 4,
+  "license": "Public Domain",
+  "url": "https://www.mutopiaproject.org/ftp/BurgmullerJFF/O100/25EF-02/25EF-02.mid",
+  "page": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=203"
+ },
+ {
+  "id": "mutopia-214",
+  "title": {
+   "es": "Inocencia",
+   "en": "Innocence"
+  },
+  "composer": "F. Burgmüller",
+  "grade": 4,
+  "license": "Public Domain",
+  "url": "https://www.mutopiaproject.org/ftp/BurgmullerJFF/O100/25EF-05/25EF-05.mid",
+  "page": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=214"
+ },
+ {
+  "id": "mutopia-228",
+  "title": {
+   "es": "Dulce queja",
+   "en": "Douce plainte"
+  },
+  "composer": "F. Burgmüller",
+  "grade": 4,
+  "license": "Public Domain",
+  "url": "https://www.mutopiaproject.org/ftp/BurgmullerJFF/O100/25EF-16/25EF-16.mid",
+  "page": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=228"
+ },
+ {
+  "id": "mutopia-224",
+  "title": {
+   "es": "Consolación",
+   "en": "Consolation"
+  },
+  "composer": "F. Burgmüller",
+  "grade": 4,
+  "license": "Public Domain",
+  "url": "https://www.mutopiaproject.org/ftp/BurgmullerJFF/O100/25EF-13/25EF-13.mid",
+  "page": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=224"
+ },
+ {
+  "id": "mutopia-470",
+  "title": {
+   "es": "Preludio op. 28 n.º 7",
+   "en": "Prelude Op. 28 No. 7"
+  },
+  "composer": "F. Chopin",
+  "grade": 4,
+  "license": "Public Domain",
+  "url": "https://www.mutopiaproject.org/ftp/ChopinFF/O28/Chop-28-7/Chop-28-7.mid",
+  "page": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=470"
+ },
+ {
+  "id": "mutopia-169",
+  "title": {
+   "es": "Sonatina",
+   "en": "Sonatina"
+  },
+  "composer": "G. F. Handel",
+  "grade": 4,
+  "license": "Public Domain",
+  "url": "https://www.mutopiaproject.org/ftp/HandelGF/Aylesford/20-sonatina/20-sonatina.mid",
+  "page": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=169"
+ },
+ {
+  "id": "mutopia-79",
+  "title": {
+   "es": "Musette",
+   "en": "Musette"
+  },
+  "composer": "J. S. Bach",
+  "grade": 4,
+  "license": "Public Domain",
+  "url": "https://www.mutopiaproject.org/ftp/BachJS/BWVAnh126/anna-magdalena-22/anna-magdalena-22.mid",
+  "page": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=79"
+ },
+ {
+  "id": "mutopia-931",
+  "title": {
+   "es": "Para Elisa (completa)",
+   "en": "Für Elise (complete)"
+  },
+  "composer": "L. v. Beethoven",
+  "grade": 5,
+  "license": "Public Domain",
+  "url": "https://www.mutopiaproject.org/ftp/BeethovenLv/WoO59/fur_Elise_WoO59/fur_Elise_WoO59.mid",
+  "page": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931"
+ }
+]
