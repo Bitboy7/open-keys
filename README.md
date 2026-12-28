@@ -48,6 +48,10 @@ Quien empieza a tocar piano en casa suele chocar con tres cosas:
 
 Practicar funciona sin conexión y sin cuentas; internet solo se usa para descargar piezas.
 
+## Descargar
+
+Los instaladores para macOS (Apple Silicon) y Windows están en la página de [releases](https://github.com/Bitboy7/open-keys/releases/latest).
+
 ## Ejecutar desde el código
 
 Requisitos: [Rust](https://rustup.rs/), [Node.js](https://nodejs.org/), [pnpm](https://pnpm.io/) y las [dependencias de Tauri](https://tauri.app/start/prerequisites/) de tu sistema.
@@ -58,7 +62,7 @@ pnpm tauri dev                          # desarrollo
 pnpm tauri build --bundles app,dmg      # instalador para macOS
 ```
 
-Hasta ahora solo se ha compilado en macOS con Apple Silicon. Windows y Linux están sin verificar.
+Se ha usado en macOS con Apple Silicon. La versión de Windows se compila automáticamente pero falta probarla en un equipo real; Linux está sin verificar.
 
 ## Pruebas
 
