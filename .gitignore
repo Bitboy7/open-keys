@@ -1,0 +1,21 @@
+# Dependencias y compilaciones
+node_modules/
+dist/
+target/
+
+# Generado por Tauri
+src-tauri/gen/
+
+# Sistema y registros
+.DS_Store
+*.log
+
+# Secretos y configuración local
+.env
+.env.*
+.claude/settings.local.json
+.impeccable/config.local.json
+
+# Capturas y bocetos temporales del diseño
+.impeccable/review/
+.impeccable/mocks/

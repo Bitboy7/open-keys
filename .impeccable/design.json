@@ -1,0 +1,400 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-28T16:42:39.936232+00:00",
+  "title": "Design System: Open Keys",
+  "extensions": {
+    "colorMeta": {
+      "stage": {
+        "displayName": "stage",
+        "canonical": "#0f1222",
+        "tonalRamp": [
+          "#171c35",
+          "#29315c",
+          "#3a4583",
+          "#4b5aaa",
+          "#6e7bbf",
+          "#959ed0",
+          "#bfc5e3",
+          "#e6e8f4"
+        ]
+      },
+      "panel": {
+        "displayName": "panel",
+        "canonical": "#171b30",
+        "tonalRamp": [
+          "#191d34",
+          "#2b325a",
+          "#3d4880",
+          "#4f5da5",
+          "#727dbb",
+          "#98a0cd",
+          "#c1c6e1",
+          "#e7e9f3"
+        ]
+      },
+      "raise": {
+        "displayName": "raise",
+        "canonical": "#222849",
+        "tonalRamp": [
+          "#181d34",
+          "#2a325a",
+          "#3c4781",
+          "#4e5ca7",
+          "#707cbd",
+          "#979fce",
+          "#c0c6e2",
+          "#e7e9f4"
+        ]
+      },
+      "line": {
+        "displayName": "line",
+        "canonical": "#333b66",
+        "tonalRamp": [
+          "#1a1e33",
+          "#2c3358",
+          "#3f497e",
+          "#525ea3",
+          "#747fb9",
+          "#99a1cc",
+          "#c2c7e0",
+          "#e7e9f3"
+        ]
+      },
+      "ink": {
+        "displayName": "ink",
+        "canonical": "#eef0fa",
+        "tonalRamp": [
+          "#11183b",
+          "#1e2a66",
+          "#2b3c92",
+          "#384ebd",
+          "#5d70cf",
+          "#8997dc",
+          "#b8c0ea",
+          "#e3e7f7"
+        ]
+      },
+      "muted": {
+        "displayName": "muted",
+        "canonical": "#c4c9ea",
+        "tonalRamp": [
+          "#191d33",
+          "#2c3258",
+          "#3f487e",
+          "#525da3",
+          "#747db9",
+          "#99a0cc",
+          "#c2c6e0",
+          "#e7e9f3"
+        ]
+      },
+      "rail": {
+        "displayName": "rail",
+        "canonical": "#2438b8",
+        "tonalRamp": [
+          "#0d1340",
+          "#16226f",
+          "#1f309e",
+          "#283ecd",
+          "#5063dd",
+          "#7f8de6",
+          "#b2bbf0",
+          "#e1e4f9"
+        ]
+      },
+      "accent": {
+        "displayName": "accent",
+        "canonical": "#8fa2ff",
+        "tonalRamp": [
+          "#000d4c",
+          "#001685",
+          "#0020bd",
+          "#002af5",
+          "#2e51ff",
+          "#6680ff",
+          "#a3b3ff",
+          "#dbe1ff"
+        ]
+      },
+      "accent-hover": {
+        "displayName": "accent-hover",
+        "canonical": "#b3c0ff",
+        "tonalRamp": [
+          "#000d4c",
+          "#001785",
+          "#0020bd",
+          "#002af5",
+          "#2e52ff",
+          "#6680ff",
+          "#a3b3ff",
+          "#dbe1ff"
+        ]
+      },
+      "error": {
+        "displayName": "error",
+        "canonical": "#ff8587",
+        "tonalRamp": [
+          "#4c0001",
+          "#850002",
+          "#bd0003",
+          "#f50004",
+          "#ff2e31",
+          "#ff6669",
+          "#ffa3a5",
+          "#ffdbdc"
+        ]
+      },
+      "key-white": {
+        "displayName": "key-white",
+        "canonical": "#e8eaf4",
+        "tonalRamp": [
+          "#191d34",
+          "#2b335a",
+          "#3d4880",
+          "#4f5ea6",
+          "#727ebb",
+          "#97a0ce",
+          "#c1c6e1",
+          "#e7e9f3"
+        ]
+      },
+      "key-black": {
+        "displayName": "key-black",
+        "canonical": "#191d38",
+        "tonalRamp": [
+          "#181b35",
+          "#292f5c",
+          "#3a4482",
+          "#4c58a9",
+          "#6e79be",
+          "#959dd0",
+          "#c0c4e3",
+          "#e6e8f4"
+        ]
+      },
+      "pitch-do": {
+        "displayName": "pitch-do",
+        "canonical": "#ff5d5f",
+        "tonalRamp": [
+          "#4c0001",
+          "#850002",
+          "#bd0002",
+          "#f50003",
+          "#ff2e30",
+          "#ff6668",
+          "#ffa3a4",
+          "#ffdbdc"
+        ]
+      },
+      "pitch-re": {
+        "displayName": "pitch-re",
+        "canonical": "#ff9a3d",
+        "tonalRamp": [
+          "#4c2500",
+          "#854000",
+          "#bd5a00",
+          "#f57500",
+          "#ff922e",
+          "#ffaf66",
+          "#ffcfa3",
+          "#ffecdb"
+        ]
+      },
+      "pitch-mi": {
+        "displayName": "pitch-mi",
+        "canonical": "#ffd23f",
+        "tonalRamp": [
+          "#4c3b00",
+          "#856600",
+          "#bd9000",
+          "#f5bb00",
+          "#ffce2e",
+          "#ffdb66",
+          "#ffe9a3",
+          "#fff7db"
+        ]
+      },
+      "pitch-fa": {
+        "displayName": "pitch-fa",
+        "canonical": "#3ecf8e",
+        "tonalRamp": [
+          "#0f3d29",
+          "#1a6a46",
+          "#269764",
+          "#31c482",
+          "#58d59d",
+          "#84e1b7",
+          "#b5edd4",
+          "#e2f8ee"
+        ]
+      },
+      "pitch-sol": {
+        "displayName": "pitch-sol",
+        "canonical": "#33c3d9",
+        "tonalRamp": [
+          "#0c3a40",
+          "#156470",
+          "#1e8e9f",
+          "#26b8ce",
+          "#4fcbde",
+          "#7ed9e7",
+          "#b2e8f1",
+          "#e1f6f9"
+        ]
+      },
+      "pitch-la": {
+        "displayName": "pitch-la",
+        "canonical": "#7d97ff",
+        "tonalRamp": [
+          "#000f4c",
+          "#001b85",
+          "#0026bd",
+          "#0031f5",
+          "#2e58ff",
+          "#6685ff",
+          "#a3b6ff",
+          "#dbe2ff"
+        ]
+      },
+      "pitch-si": {
+        "displayName": "pitch-si",
+        "canonical": "#c77dff",
+        "tonalRamp": [
+          "#2c004c",
+          "#4b0085",
+          "#6b00bd",
+          "#8b00f5",
+          "#a52eff",
+          "#bd66ff",
+          "#d7a3ff",
+          "#f0dbff"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline"
+      },
+      "title": {
+        "displayName": "Title"
+      },
+      "body": {
+        "displayName": "Body"
+      },
+      "label": {
+        "displayName": "Label"
+      }
+    },
+    "shadows": [
+      {
+        "name": "glass",
+        "value": "0 12px 32px rgb(5 7 22 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.08)",
+        "purpose": "Paneles"
+      }
+    ],
+    "motion": [
+      {
+        "name": "none",
+        "value": "0s",
+        "purpose": "Solo la pista se mueve, al ritmo de la canción."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "min-window",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Acción secundaria",
+      "html": "<button class=\"ds-btn\">Detener</button>",
+      "css": ".ds-btn{font:600 15px system-ui;border-radius:999px;border:0;padding:9px 18px;cursor:pointer;background:rgba(255,255,255,.1);color:#eef0fa}.ds-btn:hover{background:rgba(255,255,255,.19)}.ds-btn:focus-visible{outline:3px solid #eef0fa;outline-offset:2px}"
+    },
+    {
+      "name": "Botón principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Una por vista",
+      "html": "<button class=\"ds-primary\">Empezar</button>",
+      "css": ".ds-primary{font:600 15px system-ui;border-radius:999px;border:0;padding:9px 18px;cursor:pointer;background:#8fa2ff;color:#0f1222;font-weight:700}.ds-primary:hover{background:#b3c0ff}.ds-primary:focus-visible{outline:3px solid #eef0fa;outline-offset:2px}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Consejos y formularios",
+      "html": "<div class=\"ds-card\">Compás 3: repítelo aparte.</div>",
+      "css": ".ds-card{background:rgba(20,24,52,.55);backdrop-filter:blur(24px);color:#eef0fa;border:1px solid rgba(255,255,255,.13);border-radius:16px;padding:18px}"
+    },
+    {
+      "name": "Riel",
+      "kind": "nav",
+      "refersTo": "nav-rail",
+      "description": "Navegación",
+      "html": "<nav class=\"ds-rail\"><button>Canciones</button></nav>",
+      "css": ".ds-rail{width:220px;background:#2438b8;padding:14px}.ds-rail button{font:600 15px system-ui;border-radius:10px;padding:8px 14px;cursor:pointer;width:100%;border:0;color:#eef0fa;background:rgba(255,255,255,.18);text-align:left}"
+    },
+    {
+      "name": "Nota actual",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "Bloque de la pista",
+      "html": "<span class=\"ds-note\">Sol</span>",
+      "css": ".ds-note{display:inline-block;width:92px;padding:6px 8px;border-radius:8px;background:#33c3d9;color:#10132a;font-weight:700;outline:3px solid #fff;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Colores del solfeo",
+    "overview": "Una pantalla de práctica oscura, de cristal esmerilado sobre un gradient mesh profundo, con botones en forma de píldora, donde el único color vivo significa altura: la misma nota tiene el mismo color en la pista, en el teclado y en la lección. Se lee de reojo, a un brazo de distancia y con las manos sobre las teclas. No es la app de bloques de neón sobre negro.",
+    "keyCharacteristics": [
+      "Riel lateral cobalto con el estado MIDI al pie.",
+      "Siete colores reservados a las notas.",
+      "Cristal para paneles, píldoras planas para botones.",
+      "Dos temas oscuros: Noche y Medianoche.",
+      "Menú ocultable durante la práctica.",
+      "Estados con forma además de color."
+    ],
+    "rules": [
+      {
+        "name": "The El color es la nota Rule",
+        "body": "Los siete colores de altura se usan solo para notas y teclas; grados, estrellas y botones van en neutros o en el acento.",
+        "section": "colors"
+      },
+      {
+        "name": "The Un anillo para «ahora» Rule",
+        "body": "El anillo blanco marca únicamente lo que toca pulsar ahora.",
+        "section": "colors"
+      },
+      {
+        "name": "The Forma y color Rule",
+        "body": "Acierto ✓, temprano ‹, tarde ›, fallo ✕ con borde discontinuo: ningún estado depende solo del color.",
+        "section": "colors"
+      },
+      {
+        "name": "The Lectura Primero Rule",
+        "body": "La pista y el teclado no llevan desenfoque ni relieve: la pista es un panel casi opaco.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do usa el mismo color por nota en pista, teclado y lección.",
+      "Do escribe el nombre de la nota sobre cada bloque y tecla.",
+      "Do deja la primera nota en la línea cuando la práctica está detenida y vuelve al compás a repetir al terminar."
+    ],
+    "donts": [
+      "Don't uses un color de nota como adorno, categoría o puntuación.",
+      "Don't apliques relieve a las teclas ni desenfoque a la pista, ni añadas brillos de neón.",
+      "Don't uses texto gris sobre el riel cobalto; va en tinta clara."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "f8994c424eb9d04736670d00b6dafd51feb03f967ee9946fecf04007f5672f3f"
+  }
+}
