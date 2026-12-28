@@ -38,7 +38,7 @@ Quien empieza a tocar piano en casa suele chocar con tres cosas:
 
 ## Funciones
 
-- Canciones ordenadas por grado, del 1 al 5.
+- Canciones con grado del 1 al 5, con búsqueda y filtros por artista, estado y BPM.
 - Modos **Esperar** (la canción espera la nota correcta) y **Tempo**.
 - Pista **horizontal** o en **cascada**, con las notas cayendo sobre el teclado.
 - Botón **Escuchar** para oír la pieza antes de tocarla.

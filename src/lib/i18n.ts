@@ -2,6 +2,7 @@ import type { Lang, Naming, Tip } from "./types";
 import { noteName } from "./notes";
 
 const es = {
+  artist: "Artista", state: "Estado", allFem: "Todas", playedOnes: "Tocadas", slow: "Lento", medium: "Medio", fast: "Rápido", clearFilters: "Quitar filtros", shownCount: "{n} de {total}",
   search: "Buscar canción", space: "Espacio",
   songs: "Canciones", theory: "Teoría", import: "Importar MIDI", settings: "Ajustes",
   connected: "conectado", noMidi: "Sin teclado MIDI", usePc: "Puedes tocar con el teclado del PC",
@@ -10,7 +11,7 @@ const es = {
   downloadHelp: "Piezas de Mutopia Project. Necesitas internet solo para descargar. El grado es orientativo y se refiere a la mano derecha.",
   download_failed: "No se pudo descargar. Revisa tu conexión y vuelve a intentarlo.", license: "Licencia", publicDomain: "Dominio público",
   handsLabel: "Manos", bothHands: "Ambas", rightOnly: "Derecha", leftOnly: "Izquierda", unknown_song: "Esa canción ya no está. Vuelve a Canciones.",
-  theme: "Tema", night: "Noche", midnight: "Medianoche", hideMenu: "Ocultar menú", showMenu: "Mostrar menú", leftMark: "izq.", traditional: "Tradicional", confirmDelete: "Sí, borrar", noSongs: "No hay canciones así. Cambia la búsqueda o el grado.",
+  theme: "Tema", night: "Noche", midnight: "Medianoche", hideMenu: "Ocultar menú", showMenu: "Mostrar menú", leftMark: "izq.", traditional: "Tradicional", confirmDelete: "Sí, borrar", noSongs: "Ninguna canción coincide. Quita algún filtro.",
   wait: "Esperar", tempoMode: "Tempo", speed: "Velocidad", metronome: "Metrónomo", start: "Empezar", stop: "Detener",
   pause: "Pausa", resume: "Continuar", back: "Canciones", bar: "Compás", of: "de", loop: "En bucle", endLoop: "Quitar bucle",
   waitHelp: "Toca la nota marcada; la canción te espera.", tempoHelp: "Toca cada nota cuando cruce la línea.",
@@ -45,6 +46,7 @@ const es = {
 export type Key = keyof typeof es;
 
 const en: Record<Key, string> = {
+  artist: "Artist", state: "Status", allFem: "All", playedOnes: "Played", slow: "Slow", medium: "Medium", fast: "Fast", clearFilters: "Clear filters", shownCount: "{n} of {total}",
   search: "Search songs", space: "Space",
   songs: "Songs", theory: "Theory", import: "Import MIDI", settings: "Settings",
   connected: "connected", noMidi: "No MIDI keyboard", usePc: "You can play with the computer keyboard",
@@ -53,7 +55,7 @@ const en: Record<Key, string> = {
   downloadHelp: "Pieces from the Mutopia Project. You only need internet to download. Grades are approximate and refer to the right hand.",
   download_failed: "Could not download. Check your connection and try again.", license: "Licence", publicDomain: "Public domain",
   handsLabel: "Hands", bothHands: "Both", rightOnly: "Right", leftOnly: "Left", unknown_song: "That song is gone. Go back to Songs.",
-  theme: "Theme", night: "Night", midnight: "Midnight", hideMenu: "Hide menu", showMenu: "Show menu", leftMark: "L", traditional: "Traditional", confirmDelete: "Yes, delete", noSongs: "No matching songs. Change the search or grade.",
+  theme: "Theme", night: "Night", midnight: "Midnight", hideMenu: "Hide menu", showMenu: "Show menu", leftMark: "L", traditional: "Traditional", confirmDelete: "Yes, delete", noSongs: "No songs match. Remove a filter.",
   wait: "Wait", tempoMode: "Tempo", speed: "Speed", metronome: "Metronome", start: "Start", stop: "Stop",
   pause: "Pause", resume: "Resume", back: "Songs", bar: "Bar", of: "of", loop: "Looping", endLoop: "End loop",
   waitHelp: "Play the marked note; the song waits for you.", tempoHelp: "Play each note as it crosses the line.",
