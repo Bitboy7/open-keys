@@ -17,7 +17,6 @@ Learning an instrument should not depend on paying a subscription or owning a pi
 The idea is simple:
 
 - **Free:** no subscriptions, payments or accounts.
-- **Open:** MIT-licensed code that you can use, change and share.
 - **Start from zero:** songs by grade, short lessons and tips that tell you what to repeat.
 - **Yours:** load your own MIDI files; your progress stays on your computer.
 
@@ -86,16 +85,6 @@ cargo test -p openkeys-core -- --ignored  # sound of the four pianos
 cargo test -p open-keys -- --ignored    # downloads (uses internet)
 pnpm test                               # interface
 ```
-
-## Layout
-
-| Folder | Contents |
-|---|---|
-| `crates/core` | Practice, scoring, MIDI reading and synthesiser |
-| `src-tauri` | MIDI ports, audio, files and downloads |
-| `src` | Svelte interface |
-| `scripts` | Piano download |
-| `docs` | Requirements and plan (in Spanish) |
 
 ## Contributing
 

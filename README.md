@@ -17,7 +17,6 @@ Aprender un instrumento no debería depender de poder pagar una suscripción ni 
 La propuesta es sencilla:
 
 - **Gratuita:** sin suscripciones, pagos ni cuentas.
-- **Abierta:** código con licencia MIT, para usarlo, modificarlo y compartirlo.
 - **Para empezar de cero:** canciones por grado, lecciones cortas y consejos que dicen qué repetir.
 - **Tuya:** carga tus propios MIDI; tu progreso se guarda en tu computadora.
 
@@ -84,16 +83,6 @@ cargo test -p openkeys-core -- --ignored  # sonido de los cuatro pianos
 cargo test -p open-keys -- --ignored    # descargas (usa internet)
 pnpm test                               # interfaz
 ```
-
-## Estructura
-
-| Carpeta | Contenido |
-|---|---|
-| `crates/core` | Práctica, evaluación, lectura de MIDI y sintetizador |
-| `src-tauri` | Puertos MIDI, audio, archivos y descargas |
-| `src` | Interfaz en Svelte |
-| `scripts` | Descarga de los pianos |
-| `docs` | Requisitos y plan |
 
 ## Cómo participar
 
