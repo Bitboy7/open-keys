@@ -34,6 +34,9 @@
   let scrub: number | null = null;
   /** Punto elegido, en pulsos para que aguante cambios de velocidad. */
   let cursor: number | null = null;
+  let keyboard = $state<ReturnType<typeof Keyboard>>();
+  /** Hasta dónde ya se lanzaron los destellos al escuchar. */
+  let heard = 0;
   let error = $state("");
   let bar = $state(1);
   let frame = { pos: 0, at: 0, waiting: false };
@@ -90,6 +93,7 @@
         notes = v.notes;
         sounding = [];
         frame = { pos: v.pos_ms, at: performance.now(), waiting: false };
+        heard = v.pos_ms - 1;
       }
     } else frame.pos = at;
     scrub = null;
@@ -99,6 +103,7 @@
     view = v;
     notes = v.notes;
     frame = { pos: v.pos_ms, at: performance.now(), waiting: false };
+    heard = v.pos_ms - 1;
     show(v.start_ms);
   }
 
@@ -155,13 +160,26 @@
     persist();
   }
 
+  /** Espacio: empezar o pausar. Esc: detener. Sobre un control, la tecla es del control. */
+  function shortcut(e: KeyboardEvent) {
+    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.code === "Escape" && playing) return void stop();
+    if (e.code !== "Space" || (e.target as HTMLElement).closest("button, input, select")) return;
+    e.preventDefault();
+    void (playing ? togglePause() : prepare(true));
+  }
+
   const offs: (() => void)[] = [];
   onMount(() => {
     offs.push(backend.on("frame", (f) => {
       if (!playing) return;
       frame = { pos: f.pos_ms, at: performance.now(), waiting: f.waiting };
       if (f.notes) notes = f.notes;
-      if (listening) sounding = notes.filter((n) => f.pos_ms >= n.start_ms && f.pos_ms < n.start_ms + n.dur_ms).map((n) => n.pitch);
+      if (listening) {
+        sounding = notes.filter((n) => f.pos_ms >= n.start_ms && f.pos_ms < n.start_ms + n.dur_ms).map((n) => n.pitch);
+        notes.forEach((n) => { if (n.start_ms > heard && n.start_ms <= f.pos_ms) keyboard?.burst(n.pitch); });
+        heard = f.pos_ms;
+      }
       if (scrub === null) show(f.pos_ms);
     }));
     offs.push(backend.on("done", (d) => {
@@ -189,6 +207,8 @@
     void backend.stop();
   });
 </script>
+
+<svelte:window onkeydown={shortcut} />
 
 <div class="page">
   <header class="row">
@@ -232,12 +252,12 @@
 
   <div class="transport">
     {#if playing}
-      <button class="icon pause" onclick={togglePause} aria-label={t(paused ? "resume" : "pause")} title={t(paused ? "resume" : "pause")}>
+      <button class="icon pause" onclick={togglePause} aria-label={t(paused ? "resume" : "pause")} title="{t(paused ? "resume" : "pause")} · {t("space")}">
         {#if paused}<Play size={20} />{:else}<Pause size={20} />{/if}
       </button>
-      <button class="icon stop" onclick={stop} aria-label={t("stop")} title={t("stop")}><Square size={20} /></button>
+      <button class="icon stop" onclick={stop} aria-label={t("stop")} title="{t("stop")} · Esc"><Square size={20} /></button>
     {:else}
-      <button class="icon go" onclick={() => prepare(true)} aria-label={t(report ? "again" : "start")} title={t(report ? "again" : "start")}><Play size={20} /></button>
+      <button class="icon go" onclick={() => prepare(true)} aria-label={t(report ? "again" : "start")} title="{t(report ? "again" : "start")} · {t("space")}"><Play size={20} /></button>
       <button class="icon" onclick={() => prepare(true, true)} aria-label={t("listen")} title={t("listen")}><Headphones size={20} /></button>
     {/if}
     <button class="icon" aria-pressed={repeat} onclick={() => (repeat = !repeat)} aria-label={t("repeat")} title={t("repeat")}><Repeat size={20} /></button>
@@ -279,8 +299,8 @@
         {/each}
       {:else}
         <h2>{t("tips")}</h2>
-        <p class="muted">{listening ? t("listening") : playing ? t("playing") : t("tipsIdle")}</p>
-        {#if !listening}<p>{mode === "wait" ? t("waitHelp") : t("tempoHelp")}</p>{/if}
+        <p>{listening ? t("listening") : mode === "wait" ? t("waitHelp") : t("tempoHelp")}</p>
+        {#if !listening}<p class="muted">{playing ? t("playing") : t("tipsIdle")}</p>{/if}
         {#if view?.shift}<p class="muted">{t("shifted", { n: Math.abs(view.shift) / 12, dir: t(view.shift > 0 ? "up" : "down") })}</p>{/if}
         {#if view?.folded}<p class="muted">{t("folded", { n: view.folded })}</p>{/if}
         {#if autoCount && !listening}<p class="muted">{t("autoNotes", { n: autoCount })}</p>{/if}
@@ -288,7 +308,7 @@
     </aside>
   </div>
 
-  <Keyboard {pressed} targets={listening ? sounding : targets} {showPc} {onnote} />
+  <Keyboard bind:this={keyboard} {pressed} targets={listening ? sounding : targets} {showPc} {onnote} />
 </div>
 
 <style>

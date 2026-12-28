@@ -34,7 +34,7 @@
         <tr>
           <td><b>{e.grade}</b></td>
           <td>
-            <b>{e.title[settings.lang]}</b><br /><span class="muted">{e.composer}</span><br /><small class="muted">{e.page}</small>
+            <b>{e.title[settings.lang]}</b><br /><span class="muted">{e.composer}</span><br /><small class="muted" title={e.page}>Mutopia · n.º {e.page.split("id=")[1]}</small>
             {#if failed?.id === e.id}<p class="error" role="alert">{t(failed.key)}</p>{/if}
           </td>
           <td>{e.license === "Public Domain" ? t("publicDomain") : e.license}</td>

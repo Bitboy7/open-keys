@@ -158,5 +158,5 @@ Botones en píldora (999px), 12px en campos, 16px en paneles, 20px en el menú, 
 
 ### Don't:
 - **Don't** uses un color de nota como adorno, categoría o puntuación.
-- **Don't** apliques relieve a las teclas ni desenfoque a la pista, ni añadas brillos de neón.
+- **Don't** apliques relieve a las teclas ni desenfoque a la pista, ni añadas brillos de neón fijos. El único destello es el estelar que sale de una tecla al tocarla, en su color, breve y desactivado con «reducir movimiento».
 - **Don't** uses texto gris sobre el riel cobalto; va en tinta clara.

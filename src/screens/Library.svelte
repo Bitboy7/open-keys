@@ -1,18 +1,28 @@
 <script lang="ts">
-  import { Play, Star, Trash2 } from "@lucide/svelte";
+  import { Play, Search, Star, Trash2 } from "@lucide/svelte";
   import { settings, t } from "../lib/settings.svelte";
   import type { Song } from "../lib/types";
 
   let { songs, onopen, onremove }: { songs: Song[]; onopen: (s: Song) => void; onremove: (s: Song) => void } = $props();
   let grade = $state(0);
   let confirming = $state("");
-  const shown = $derived(songs.filter((s) => !grade || s.grade === grade).toSorted((a, b) => a.grade - b.grade));
+  let query = $state("");
+  /** Sin tildes ni mayúsculas, para que «maria» encuentre «María». */
+  const plain = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  const shown = $derived(
+    songs
+      .filter((s) => (!grade || s.grade === grade) && plain(`${s.title[settings.lang]} ${s.composer}`).includes(plain(query.trim())))
+      // Lo que añadiste tú va primero; el resto, por grado.
+      .toSorted((a, b) => Number(b.imported) - Number(a.imported) || a.grade - b.grade),
+  );
 </script>
 
 <div class="page">
   <header class="row">
     <h1>{t("songs")}</h1>
-    <div class="seg" role="group" aria-label={t("grade")} style="margin-left:auto">
+    <label class="search"><Search size={16} /><input type="text" bind:value={query} placeholder={t("search")} aria-label={t("search")} /></label>
+    <span class="muted">{t("grade")}</span>
+    <div class="seg" role="group" aria-label={t("grade")}>
       {#each [0, 1, 2, 3, 4, 5] as g}
         <button aria-pressed={grade === g} onclick={() => (grade = g)}>{g || t("allGrades")}</button>
       {/each}
@@ -62,5 +72,8 @@
   tbody tr:last-child td { border-bottom: 0; }
   tbody tr:hover { background: rgb(255 255 255 / 0.07); }
   .grade { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--raise); border: 1px solid var(--line); font-weight: 800; }
+  .search { margin-left: auto; position: relative; display: flex; align-items: center; }
+  .search :global(svg) { position: absolute; left: 13px; color: var(--muted); pointer-events: none; }
+  .search input { padding-left: 38px; width: 220px; color: var(--ink); font: inherit; }
   .actions { text-align: right; white-space: nowrap; }
 </style>
