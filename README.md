@@ -46,7 +46,8 @@ Quien empieza a tocar piano en casa suele chocar con tres cosas:
 - Las canciones se adaptan al teclado elegido (25, 37, 49 o 61 teclas), moviendo de octava lo que no cabe.
 - Consejos en una tarjeta flotante que se puede ocultar.
 - Descarga de piezas de [Mutopia Project](https://www.mutopiaproject.org/), con su licencia visible.
-- Importación de tus propios archivos `.mid`, con separación de manos.
+- Importación de tus propios archivos `.mid`: eliges las pistas y qué mano toca cada una.
+- Barra de tiempo para saltar a cualquier punto (o arrastrando la pista) y repetición al escuchar.
 - Metrónomo sintetizado.
 - Español e inglés; notas en Do Re Mi o C D E.
 - Temas Noche y Medianoche.

@@ -1,9 +1,11 @@
 name: Release
 
 # Publica los instaladores al subir una etiqueta de versión, p. ej. v0.1.0.
+# Una rama build/… solo los compila, para probarlos sin publicar nada.
 on:
   push:
     tags: ["v*"]
+    branches: ["build/**"]
 
 permissions:
   contents: read
@@ -46,6 +48,7 @@ jobs:
           if-no-files-found: error
 
   publish:
+    if: startsWith(github.ref, 'refs/tags/')
     needs: build
     runs-on: ubuntu-latest
     permissions:

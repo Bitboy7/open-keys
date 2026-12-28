@@ -106,6 +106,11 @@ pub struct Session {
     pub shift: i32,
     /// Notas movidas de octava por separado para caber en el teclado.
     pub folded: u32,
+    /// Desde dónde se evalúa; cambia al saltar en la línea de tiempo.
+    pub from_ms: f64,
+    listen: bool,
+    /// Notas que toca la app desde el principio (las saltadas no cuentan aquí).
+    app: Vec<bool>,
 }
 
 /// Al juntar octavas dos notas pueden caer en la misma tecla: las simultáneas
@@ -188,6 +193,7 @@ impl Session {
         if o.listen {
             notes.iter_mut().for_each(|n| n.state = State::Auto);
         }
+        let app: Vec<bool> = notes.iter().map(|n| n.state == State::Auto).collect();
         let start_ms = o.bars.map_or(0.0, |(a, _)| f64::from(a.saturating_sub(1)) * bar_beats * beat_ms);
         let end_ms = notes.iter().map(|n| n.start_ms + n.dur_ms).fold(start_ms, f64::max);
         Session {
@@ -203,7 +209,30 @@ impl Session {
             wrong: vec![],
             shift,
             folded,
+            from_ms: start_ms,
+            listen: o.listen,
+            app,
         }
+    }
+
+    /// Índices de las notas que debe tocar la app.
+    pub fn app_notes(&self) -> impl Iterator<Item = usize> + '_ {
+        (0..self.notes.len()).filter(|&i| self.app[i])
+    }
+
+    /// Salta a `ms`: lo posterior vuelve a estar pendiente y lo anterior no puntúa.
+    /// Al practicar se deja un compás de cuenta atrás.
+    pub fn seek(&mut self, ms: f64) {
+        self.from_ms = ms.clamp(self.start_ms, self.end_ms);
+        for (n, &app) in self.notes.iter_mut().zip(&self.app) {
+            let skipped = n.start_ms < self.from_ms - 1.0;
+            n.state = if app || skipped { State::Auto } else { State::Pending };
+            n.offset_ms = 0.0;
+            n.wrong = 0;
+        }
+        self.wrong.clear();
+        let lead = if self.listen { 0.0 } else { f64::from(self.beats) * self.beat_ms };
+        self.pos_ms = self.from_ms - lead;
     }
 
     fn next_pending(&self) -> Option<usize> {
@@ -279,7 +308,7 @@ impl Session {
             }
             None => {
                 // La cuenta atrás no penaliza.
-                if self.pos_ms < self.start_ms - LATE_MS {
+                if self.pos_ms < self.from_ms - LATE_MS {
                     return None;
                 }
                 let near = self
@@ -539,6 +568,22 @@ mod tests {
         assert!(!s.finished());
         s.advance(10_000.0);
         assert!(s.finished());
+    }
+
+    #[test]
+    fn seeking_scores_only_what_comes_after_and_can_go_back() {
+        let mut s = Session::new(&song(&[60, 62, 64, 65]), &opts(Mode::Wait));
+        s.seek(2000.0);
+        assert_eq!(s.pos_ms, -2000.0);
+        s.advance(60_000.0);
+        assert_eq!(s.pos_ms, 2000.0);
+        assert_eq!(s.note_on(64), Some(State::Hit));
+        s.advance(1000.0);
+        assert_eq!(s.note_on(65), Some(State::Hit));
+        assert_eq!(s.report().score, 100);
+        s.seek(0.0);
+        assert!(s.notes.iter().all(|n| n.state == State::Pending));
+        assert_eq!(s.app_notes().count(), 0);
     }
 
     #[test]

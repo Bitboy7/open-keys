@@ -141,7 +141,7 @@ Botones en píldora (999px), 12px en campos, 16px en paneles, 20px en el menú, 
 
 ## Components
 - **Botones:** píldoras con relleno blanco al 10 % (19 % al señalar), también en menú y selectores. El principal añade borde de acento; solo lo activo va en acento sólido con texto oscuro. Deshabilitado al 45 %. Foco: contorno de 3px en tinta.
-- **Transporte:** Empezar en verde, Pausa en azul y Detener en rojo, siempre con icono y texto.
+- **Transporte:** solo iconos, con nombre accesible y ayuda al señalar; Empezar en verde, Pausa en azul y Detener en rojo. Al lado, la barra de tiempo.
 - **Consejos:** tarjeta flotante sobre la pista, con la altura de su texto; se puede ocultar y se recuerda.
 - **Selector segmentado:** píldoras separadas; la opción activa en acento.
 - **Tarjeta/panel:** cristal, 16px de radio, 18px de relleno.

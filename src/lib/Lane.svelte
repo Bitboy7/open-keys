@@ -4,7 +4,10 @@
   import { settings, t } from "./settings.svelte";
   import type { PlayNote, SessionView } from "./types";
 
-  let { view, notes, position, vertical = false }: { view: SessionView; notes: PlayNote[]; position: () => number; vertical?: boolean } = $props();
+  let { view, notes, position, vertical = false, onscrub, onseek }: {
+    view: SessionView; notes: PlayNote[]; position: () => number; vertical?: boolean;
+    onscrub: (ms: number) => void; onseek: (ms: number) => void;
+  } = $props();
   let canvas: HTMLCanvasElement;
 
   /** Línea de ejecución y píxeles por pulso. */
@@ -156,6 +159,28 @@
     ctx.fillRect(0, line, w, 3);
   }
 
+  /** Arrastrar mueve la pista como si se empujara; un clic lleva ese punto a la línea. */
+  let drag: { at: number; pos: number; moved: boolean } | null = null;
+  const axis = (e: PointerEvent) => (vertical ? e.offsetY : e.offsetX);
+  const target = (e: PointerEvent, d: NonNullable<typeof drag>) =>
+    d.pos + ((vertical ? 1 : -1) * (axis(e) - d.at) / BEAT_PX) * view.beat_ms;
+
+  function down(e: PointerEvent) {
+    drag = { at: axis(e), pos: position(), moved: false };
+    canvas.setPointerCapture(e.pointerId);
+  }
+  function move(e: PointerEvent) {
+    if (!drag) return;
+    drag.moved ||= Math.abs(axis(e) - drag.at) > 4;
+    if (drag.moved) onscrub(target(e, drag));
+  }
+  function up(e: PointerEvent) {
+    if (!drag) return;
+    const clicked = vertical ? canvas.clientHeight - 3 - e.offsetY : e.offsetX - HEAD;
+    onseek(drag.moved ? target(e, drag) : drag.pos + (clicked / BEAT_PX) * view.beat_ms);
+    drag = null;
+  }
+
   onMount(() => {
     let id = 0;
     const loop = () => { draw(); id = requestAnimationFrame(loop); };
@@ -164,8 +189,9 @@
   });
 </script>
 
-<canvas bind:this={canvas} aria-hidden="true"></canvas>
+<canvas bind:this={canvas} aria-hidden="true" onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={() => (drag = null)}></canvas>
 
 <style>
-  canvas { display: block; width: 100%; height: 100%; font-family: inherit; }
+  canvas { display: block; width: 100%; height: 100%; font-family: inherit; cursor: grab; touch-action: none; }
+  canvas:active { cursor: grabbing; }
 </style>

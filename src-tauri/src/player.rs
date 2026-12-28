@@ -48,7 +48,7 @@ impl Running {
     fn new(song: Song, options: Options, metronome: bool) -> Self {
         let session = Session::new(&song, &options);
         let next_beat = (session.pos_ms / session.beat_ms).ceil() as i64;
-        let auto = session.notes.iter().enumerate().filter(|(_, n)| n.state == State::Auto).map(|(i, _)| (i, false)).collect();
+        let auto = session.app_notes().map(|i| (i, false)).collect();
         Running { session, song, options, metronome, paused: false, next_beat, auto, changed: false }
     }
 
@@ -118,6 +118,16 @@ impl Player {
         self.audio.send(Cmd::Silence);
     }
 
+    /// Mueve la sesión a otro punto; funciona también en pausa.
+    pub fn seek(&mut self, ms: f64) -> Option<SessionView> {
+        let r = self.running.as_mut()?;
+        r.session.seek(ms);
+        r.next_beat = (r.session.pos_ms / r.session.beat_ms).ceil() as i64;
+        r.auto.iter_mut().for_each(|a| a.1 = false);
+        self.audio.send(Cmd::Silence);
+        Some(r.view())
+    }
+
     pub fn pause(&mut self, paused: bool) {
         if let Some(r) = &mut self.running {
             r.paused = paused;
@@ -150,7 +160,7 @@ impl Player {
         while pos >= r.next_beat as f64 * r.session.beat_ms {
             let at = r.next_beat as f64 * r.session.beat_ms;
             // Durante la cuenta atrás siempre hay clic.
-            if at < r.session.end_ms && (r.metronome || at < r.session.start_ms) {
+            if at < r.session.end_ms && (r.metronome || at < r.session.from_ms) {
                 let accent = r.next_beat.rem_euclid(i64::from(r.session.beats)) == 0;
                 self.audio.send(Cmd::Click { accent });
             }
@@ -178,8 +188,8 @@ impl Player {
         } else if r.session.finished() {
             let report = r.session.report();
             let looping = r.options.bars.is_some();
-            // Los fragmentos en bucle no cuentan como mejor marca de la canción.
-            if !looping {
+            // Ni los bucles ni los intentos empezados a medias cuentan como mejor marca.
+            if !looping && r.session.from_ms <= r.session.start_ms {
                 self.progress.add(Take {
                     song: r.song.id.clone(),
                     score: report.score,

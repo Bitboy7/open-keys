@@ -29,6 +29,7 @@ export function preview(): Backend {
   const handlers = new Map<keyof Events, Set<(p: never) => void>>();
   let session: SessionView | null = null;
   let timer = 0;
+  let base: PlayNote["state"][] = [];
   let wait = true;
   const emit = <K extends keyof Events>(k: K, p: Events[K]) => handlers.get(k)?.forEach((h) => h(p as never));
   // Solo el consejo por compás, para poder ver el panel de resultados.
@@ -74,10 +75,17 @@ export function preview(): Backend {
       const start = o.bars ? (o.bars[0] - 1) * song.beats * beat : 0;
       const lead = o.listen ? 300 : song.beats * beat;
       session = { notes, pos_ms: start - lead, start_ms: start, end_ms: Math.max(...notes.map((n) => n.start_ms + n.dur_ms)), beat_ms: beat, beats: song.beats, shift: 0, folded: 0 };
+      base = notes.map((n) => n.state);
       run();
       return { ...session };
     },
     stop,
+    seek: async (ms) => {
+      if (!session) return null;
+      session.pos_ms = ms;
+      session.notes.forEach((n, i) => { n.state = n.start_ms < ms - 1 || base[i] === "auto" ? "auto" : "pending"; });
+      return { ...session, notes: [...session.notes] };
+    },
     pause: async (paused) => { clearInterval(timer); if (!paused) run(); },
     note: async (pitch, on) => press(pitch, on),
     preview: async () => {},

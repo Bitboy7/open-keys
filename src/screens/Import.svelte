@@ -3,14 +3,14 @@
   import type { Backend } from "../lib/backend";
   import { noteName } from "../lib/notes";
   import { settings, t } from "../lib/settings.svelte";
-  import type { TrackInfo } from "../lib/types";
+  import type { Assign, TrackInfo } from "../lib/types";
 
   let { backend, onadded, onsong }: { backend: Backend; onadded: () => Promise<void>; onsong: (id: string) => void } = $props();
   let bytes: number[] = [];
   let tracks = $state.raw<TrackInfo[]>([]);
   let title = $state("");
-  let right = $state(0);
-  let left = $state(-1);
+  let picks = $state<{ on: boolean; hand: Assign }[]>([]);
+  const chosen = $derived(picks.flatMap((p, index) => (p.on ? [{ index, hand: p.hand }] : [])));
   let error = $state("");
   let added = $state<{ id: string; title: string } | null>(null);
   let busy = $state(false);
@@ -26,12 +26,7 @@
     try {
       bytes = Array.from(new Uint8Array(await file.arrayBuffer()));
       const found = await backend.inspect(bytes);
-      // La pista más aguda suele ser la mano derecha.
-      const sorted = found.toSorted((a, b) => b.low + b.high - (a.low + a.high));
-      right = sorted[0].index;
-      // Con varias pistas, la más grave es la izquierda; con una sola muy ancha, se separa.
-      const low = sorted.at(-1)!;
-      left = sorted.length > 1 ? low.index : low.low < 55 && low.high >= 60 ? low.index : -1;
+      picks = found.map((tr) => ({ on: true, hand: tr.suggested }));
       title = file.name.replace(/\.midi?$/i, "");
       tracks = found;
     } catch (e) {
@@ -43,7 +38,7 @@
     busy = true;
     error = "";
     try {
-      const id = await backend.importMidi(bytes, right, left < 0 ? null : left, title);
+      const id = await backend.importMidi(bytes, chosen, title);
       tracks = [];
       // Primero se refresca la biblioteca, para que "Practicar" ya encuentre la canción.
       await onadded();
@@ -55,8 +50,9 @@
     }
   }
 
-  const label = (tr: TrackInfo) =>
-    `${tr.name || `${t("track")} ${tr.index + 1}`} · ${tr.notes} ${t("notes")} · ${noteName(tr.low, settings.naming)}${Math.floor(tr.low / 12) - 1}–${noteName(tr.high, settings.naming)}${Math.floor(tr.high / 12) - 1}`;
+  const pitch = (p: number) => `${noteName(p, settings.naming)}${Math.floor(p / 12) - 1}`;
+  const label = (tr: TrackInfo) => tr.name.trim() || (tr.program === null ? `${t("track")} ${tr.index + 1}` : t(`gm_${tr.program >> 3}`));
+  const all = (on: boolean) => picks.forEach((p) => (p.on = on));
 </script>
 
 <div class="page">
@@ -69,17 +65,32 @@
     {#if tracks.length}
       <form onsubmit={(e) => { e.preventDefault(); void add(); }}>
         <label>{t("name")}<input type="text" bind:value={title} maxlength="80" required /></label>
-        <label>{t("rightHand")}
-          <select bind:value={right} onchange={() => (left = -1)}>{#each tracks as tr}<option value={tr.index}>{label(tr)}</option>{/each}</select>
-        </label>
-        <label>{t("leftHand")}
-          <select bind:value={left}>
-            <option value={-1}>{t("none")}</option>
-            <option value={right}>{t("splitHands")}</option>
-            {#each tracks.filter((x) => x.index !== right) as tr}<option value={tr.index}>{label(tr)}</option>{/each}
-          </select>
-        </label>
-        <button class="primary" disabled={busy}>{t("add")}</button>
+        <fieldset>
+          <legend>{t("parts", { n: chosen.length, total: tracks.length })}</legend>
+          <p class="muted">{t("partsHelp")}</p>
+          {#if tracks.length > 1}
+            <div class="row">
+              <button type="button" onclick={() => all(true)}>{t("selectAll")}</button>
+              <button type="button" onclick={() => all(false)}>{t("selectNone")}</button>
+            </div>
+          {/if}
+          <ul>
+            {#each tracks as tr, i (tr.index)}
+              <li class={{ off: !picks[i].on }}>
+                <label class="part">
+                  <input type="checkbox" bind:checked={picks[i].on} />
+                  <span><b>{label(tr)}</b><small class="muted">{t("channel")} {tr.channel} · {tr.notes} {t("notes")} · {pitch(tr.low)}–{pitch(tr.high)}</small></span>
+                </label>
+                <select aria-label="{t('handFor')} {label(tr)}" bind:value={picks[i].hand} disabled={!picks[i].on}>
+                  <option value="right">{t("assign_right")}</option>
+                  <option value="left">{t("assign_left")}</option>
+                  <option value="split">{t("assign_split")}</option>
+                </select>
+              </li>
+            {/each}
+          </ul>
+        </fieldset>
+        <button class="primary" disabled={busy || !chosen.length}>{t("add")}</button>
       </form>
     {/if}
   </section>
@@ -106,7 +117,16 @@
   .file:hover { background: var(--fill-hover); }
   .file:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; }
   .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-  form { display: grid; gap: 14px; max-width: 520px; margin-top: 8px; }
-  form label { display: grid; gap: 6px; font-weight: 600; }
-  form button { justify-self: start; }
+  form { display: grid; gap: 14px; max-width: 720px; margin-top: 8px; }
+  form > label { display: grid; gap: 6px; font-weight: 600; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 10px; }
+  legend { font-weight: 700; margin-bottom: 6px; padding: 0; }
+  fieldset p { margin: 0; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  li { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 8px 12px; border: 1px solid var(--edge); border-radius: var(--r); }
+  li.off .part { opacity: 0.55; }
+  li select { flex: none; }
+  .part { display: flex; gap: 10px; align-items: center; min-width: 0; overflow-wrap: anywhere; cursor: pointer; }
+  .part span { display: grid; }
+  form > button { justify-self: start; }
 </style>
