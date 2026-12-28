@@ -4,6 +4,8 @@
 
 <h1 align="center">Open Keys</h1>
 
+<p align="center">Español · <a href="README.en.md">English</a></p>
+
 <p align="center">App de escritorio para aprender piano tocando, con un teclado MIDI o con el teclado del PC.</p>
 
 ## Sobre el proyecto
@@ -34,7 +36,7 @@ Quien empieza a tocar piano en casa suele chocar con tres cosas:
 - **Consejos concretos:** tras cada intento señala el compás, la nota o el desfase en milisegundos, y permite repetir ese tramo en bucle.
 - **Teoría que se toca:** cada paso de una lección termina en las teclas.
 - **Un color por nota:** el mismo en la pista, el teclado y las lecciones.
-- **Adaptada a 25 teclas:** transpone por octavas y puede tocar por ti la mano que no practiques.
+- **Adaptada a tu teclado:** funciona desde 25 teclas; transpone por octavas y puede tocar por ti la mano que no practiques.
 
 ## Funciones
 
@@ -48,6 +50,8 @@ Quien empieza a tocar piano en casa suele chocar con tres cosas:
 - Descarga de piezas de [Mutopia Project](https://www.mutopiaproject.org/), con su licencia visible.
 - Importación de tus propios archivos `.mid`: eliges las pistas y qué mano toca cada una.
 - Barra de tiempo para saltar a cualquier punto (o arrastrando la pista) y repetición al escuchar.
+- Atajos: **Espacio** empieza o pausa y **Esc** detiene.
+- Destello estelar en cada tecla tocada.
 - Metrónomo sintetizado.
 - Español e inglés; notas en Do Re Mi o C D E.
 - Temas Noche y Medianoche.
