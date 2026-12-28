@@ -13,9 +13,13 @@ src-tauri/gen/
 # Secretos y configuración local
 .env
 .env.*
-.claude/settings.local.json
 .impeccable/config.local.json
 
 # Capturas y bocetos temporales del diseño
 .impeccable/review/
 .impeccable/mocks/
+
+# Herramientas de asistentes de IA (skills y agentes)
+.claude/
+.hermes/
+.opencode/
